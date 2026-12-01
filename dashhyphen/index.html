@@ -127,6 +127,17 @@ button:focus-visible{outline:3px solid var(--kw);outline-offset:3px}
 .rule.hyphen{border-color:var(--hy)} .rule.hyphen .s{color:var(--hy)}
 .rule.dash{border-color:var(--da)} .rule.dash .s{color:var(--da)}
 .rule.ellipsis{border-color:var(--el)} .rule.ellipsis .s{color:var(--el)}
+.passage{font-size:clamp(18px,3.6vw,21px);line-height:2.1}
+.passage p{margin:0 0 10px;text-indent:2em}
+.pgap{font:inherit;display:inline-flex;align-items:center;gap:4px;min-width:66px;height:38px;vertical-align:middle;border:3px dashed var(--muted);border-radius:999px;background:var(--card);color:var(--ink);padding:0 10px;cursor:pointer;text-indent:0}
+.pgap .gn{font-size:13px;font-weight:700;color:var(--muted)}
+.pgap .gs{font-family:var(--display);font-weight:800;font-size:24px;line-height:1}
+.pgap.active{border-style:solid;border-color:var(--kw);background:var(--kw-soft);outline:3px solid var(--amber-line)}
+.pgap.filled{border-style:solid}
+.pgap.hyphen .gs{color:var(--hy)} .pgap.dash .gs{color:var(--da)} .pgap.ellipsis .gs{color:var(--el)}
+.pgap.okg{border-color:var(--brand);background:var(--hy-soft);cursor:default}
+.pgap.revealed{border-color:var(--bad);background:var(--bad-soft);cursor:default}
+.pgap.wrongg{border-color:var(--bad);border-style:dashed}
 .namebox{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
 
 @media (max-width:640px){
@@ -336,8 +347,29 @@ const SPOT = [
   {s:'This is a well{}known story.', shown:'dash', a:'hyphen', ex:'"Well-known" comes before the noun "story", so it needs a hyphen.', h:'Do "well known" come before a noun here?'}
 ];
 
-const MODES = {pick:'Pick the mark', spot:'Spot the mistake'};
-const N = {pick:9, spot:8};
+/* Worksheet passage: LS1.3 Part A, word for word. {n} = circle n. */
+const PASSAGE = [
+  'Jade and Kayley bought their sandwiches and sat next to each other in the school canteen.',
+  '"Congratulations, Jade! Have you heard the good news {1} you have been nominated for the Character Award!" exclaimed Kayley.',
+  '"Oh, I certainly did not expect {2} expect that!" Jade stammered nervously.',
+  'Kayley looked at Jade and {3} like a Cheshire cat {4} smiled broadly.',
+  '"Well, I am proud of you. Do you remember what happened last week? You found a wallet filled with money outside our classroom and took it to the school\'s General Office. That showed integrity {5} doing the right thing when no one is looking."',
+  '"I hope that in our long {6} term plans, our school can publish such inspiring stories of our schoolmates in the school newsletter!" said Kayley.',
+  'Shyly, Jade said, "Well, Kayley, I hope that everyone in our school will aim to be good role models {7} to abide by our school rules. I believe there are many others around us who have also shown exemplary behaviour."'
+];
+const PGAPS = {
+  1:{a:'dash', h:'Do the words after the gap tell us what the good news is?', ex:'The dash leads into the explanation: what the good news is.'},
+  2:{a:'ellipsis', h:'Jade "stammered nervously". Is she speaking smoothly, or pausing?', ex:'Jade is surprised and stammers, so the ellipsis shows her pause.'},
+  3:{a:'dash', h:'"like a Cheshire cat" is extra information. Which mark goes on each side of extra information?', ex:'"like a Cheshire cat" is extra information, so it sits between two dashes.'},
+  4:{a:'dash', h:'Look at circle 3. The extra information needs the same mark at its start and its end.', ex:'This dash closes the extra information that circle 3 opened.'},
+  5:{a:'dash', h:'Does the second part explain what "integrity" means?', ex:'The dash leads into the meaning of integrity.'},
+  6:{a:'hyphen', h:'Is "long term" one describing word for "plans"?', ex:'"Long-term" is two words joined to describe "plans", so it needs a hyphen.'},
+  7:{a:'dash', h:'Does the second part explain what being a good role model means?', ex:'The dash leads into what being a good role model means.'}
+};
+const PG_IDS = Object.keys(PGAPS).map(Number);
+
+const MODES = {pick:'Pick the mark', spot:'Spot the mistake', passage:'Worksheet passage'};
+const N = {pick:9, spot:8, passage:7};
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -409,6 +441,11 @@ function newRound(mode){
   document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.mode===mode)));
   try{ speechSynthesis.cancel(); }catch(e){}
   if (mode==='learn'){ S = {mode, i:0, n:LEARN.length}; return render(); }
+  if (mode==='passage'){
+    S = {mode, n:PG_IDS.length, i:0, score:0, results:[], done:false, settled:false,
+         val:{}, tries:{}, locked:{}, active:1, wrong:[]};
+    return render();
+  }
   const qs = mode==='pick' ? pickSet() : spotSet();
   S = {mode, qs, n:qs.length, i:0, score:0, results:[], done:false};
   startQ();
@@ -445,11 +482,11 @@ function renderStatus(){
     $('#dots').innerHTML = Array.from({length:S.n},(_,k)=>`<span class="dot ${k<S.i?'ok':k===S.i?'now':''}"></span>`).join('');
     return;
   }
-  $('#qnum').textContent = S.done ? 'Finished!' : `Question ${S.i+1} of ${S.n}`;
+  $('#qnum').textContent = S.done ? 'Finished!' : S.mode==='passage' ? `${Object.keys(S.locked).length} of ${S.n} circles done` : `Question ${S.i+1} of ${S.n}`;
   $('#score').textContent = `Score: ${S.score} / ${S.n}`;
   $('#dots').innerHTML = Array.from({length:S.n},(_,k)=>{
     const r = S.results[k];
-    const c = r==='first'?'ok':r==='later'?'later':r===false?'no':(k===S.i&&!S.done?'now':'');
+    const c = r==='first'?'ok':r==='later'?'later':r===false?'no':(S.mode!=='passage'&&k===S.i&&!S.done?'now':'');
     return `<span class="dot ${c}"></span>`;
   }).join('');
 }
@@ -459,6 +496,7 @@ function render(){
   renderStatus();
   if (S.mode==='learn') return renderLearn();
   if (S.done) return renderEnd();
+  if (S.mode==='passage') return renderPassage();
   (S.mode==='pick' ? renderPick : renderSpot)(S.qs[S.i]);
 }
 function renderName(){
@@ -552,6 +590,68 @@ function checkSpot(q, k){
   else { S.spotUsed.push(k); if (!first){ S.results[S.i] = false; S.settled = true; } }
 }
 
+/* ---------- Worksheet passage (LS1.3 Part A) ---------- */
+function passageText(withMarks){
+  // the finished passage, punctuated properly, as plain text paragraphs
+  return PASSAGE.map(par => par.replace(/\s*\{(\d)\}\s*/g, (_, n) => {
+    const m = PGAPS[n].a;
+    return m==='hyphen' ? '-' : m==='ellipsis' ? '… ' : ' — ';
+  }));
+}
+function renderPassage(){
+  const doneAll = S.settled;
+  const pars = (doneAll ? passageText() : PASSAGE).map(par => {
+    if (doneAll) return `<p>${esc(par)}</p>`;
+    const html = esc(par).replace(/\{(\d)\}/g, (_, n) => {
+      n = +n; const v = S.val[n];
+      let cls = v ? 'filled ' + v : '';
+      if (S.locked[n]) cls += S.results[n-1] ? ' okg' : ' revealed';
+      else if (S.wrong.includes(n)) cls += ' wrongg';
+      if (S.active===n && !S.locked[n]) cls += ' active';
+      return `<button type="button" class="pgap ${cls}" data-g="${n}" aria-label="Circle ${n}${v?': '+MARKS[v].name:''}" ${S.locked[n]?'disabled':''}><span class="gn">${n}</span><span class="gs">${v?MARKS[v].ch:''}</span></button>`;
+    });
+    return `<p>${html}</p>`;
+  }).join('');
+  let h = `<p class="prompt">${doneAll ? 'Read the finished passage. Can you hear the pauses?'
+      : 'Tap a <b>circle</b>, then tap the mark that goes there. When every circle is filled, press <b>Check</b>.'}</p>
+    <p class="src">From LS1.3 Part A</p><div class="passage">${pars}</div>`;
+  if (!doneAll){
+    const allFilled = PG_IDS.every(n => S.locked[n] || S.val[n]);
+    h += `<div class="marks" role="group" aria-label="Choose a mark for circle ${S.active}">${ORDER.map(m =>
+      `<button type="button" class="markbtn ${m}" data-pmark="${m}" aria-pressed="${S.val[S.active]===m}"><span class="sym" aria-hidden="true">${MARKS[m].ch}</span><span class="nm">${MARKS[m].Name}</span></button>`).join('')}</div>
+      <div class="actions"><button class="btn" type="button" data-act="pcheck" ${allFilled?'':'disabled'}>Check</button>
+      <span class="tries-left">${allFilled ? 'All circles filled.' : `Filling circle ${S.active}`}</span></div>`;
+    if (S.wrong.length){
+      h += `<div class="fb try"><span class="fb-head">Not yet. Think again about ${S.wrong.length===1?'this circle':'these circles'}:</span>
+        ${S.wrong.map(n => `<p><b>Circle ${n}:</b> ${esc(PGAPS[n].h)}</p>`).join('')}</div>`;
+    }
+  } else {
+    h += `<div class="fb ok"><span class="fb-head">Passage finished!</span>
+      ${PG_IDS.map(n => `<p><b>${n}. ${MARKS[PGAPS[n].a].Name}</b> ${S.results[n-1] ? '' : '(answer shown) '}— ${esc(PGAPS[n].ex)}</p>`).join('')}</div>
+      <div class="actions"><button class="btn" type="button" data-act="pend">See my score</button>
+      <button class="speak" type="button" data-act="hear">🔊 Hear it</button></div>`;
+  }
+  stage.innerHTML = h;
+}
+function nextOpenGap(from){
+  const open = PG_IDS.filter(n => !S.locked[n]);
+  return open.find(n => n > from && !S.val[n]) || open.find(n => !S.val[n]) || open.find(n => n > from) || open[0] || from;
+}
+function checkPassage(){
+  S.wrong = [];
+  PG_IDS.forEach(n => {
+    if (S.locked[n]) return;
+    S.tries[n] = (S.tries[n]||0) + 1;
+    const ok = S.val[n]===PGAPS[n].a;
+    if (S.tries[n]===1) logFirst(MARKS[PGAPS[n].a].Name, ok);
+    if (ok){ S.locked[n] = true; S.results[n-1] = S.tries[n]===1 ? 'first' : 'later'; S.score++; }
+    else if (S.tries[n] >= 3){ S.locked[n] = true; S.results[n-1] = false; S.val[n] = PGAPS[n].a; }
+    else { S.wrong.push(n); S.val[n] = null; }
+  });
+  if (PG_IDS.every(n => S.locked[n])) S.settled = true;
+  else S.active = S.wrong[0];
+}
+
 /* ---------- Learn it ---------- */
 const LEARN = [
   {t:'Hyphen', m:'hyphen', p:'A hyphen <b>joins words</b> to make one word. It is short and has <b>no spaces</b>.',
@@ -578,7 +678,7 @@ function renderLearn(){
 function renderEnd(){
   const st = starsFor(S.score, S.n);
   const sums = ['Hyphen','Dash','Ellipsis','Explain why','Spot the mistake'].filter(k => RND[k]).map(k => [k, RND[k]]).map(([k,v]) => `<div class="sum">${esc(k)}<b>${v.filter(Boolean).length} / ${v.length}</b>right first time</div>`).join('');
-  const other = S.mode==='pick' ? 'spot' : 'pick';
+  const ks = Object.keys(MODES); const other = ks[(ks.indexOf(S.mode)+1) % ks.length];
   stage.innerHTML = `<div class="end">
     <div class="stars" aria-label="${st} stars out of 3">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div>
     <h2 class="whyq">You scored ${S.score} out of ${S.n}.</h2>
@@ -599,6 +699,21 @@ stage.addEventListener('click', e => {
   if (act==='again') return newRound(S.mode);
   if (act==='other') return newRound(t.dataset.to);
   if (act==='next') return next();
+  if (S.mode==='passage'){
+    if (t.dataset.g){ S.active = +t.dataset.g; return render(); }
+    if (t.dataset.pmark){ S.val[S.active] = t.dataset.pmark; S.wrong = S.wrong.filter(n => n!==S.active); S.active = nextOpenGap(S.active); return render(); }
+    if (act==='pcheck'){ checkPassage(); return render(); }
+    if (act==='hear') return speak(passageText().join(' '));
+    if (act==='pend'){
+      S.done = true;
+      const d = PR.modes.passage || {rounds:0, best:0};
+      d.rounds++; d.best = Math.max(d.best, starsFor(S.score, S.n));
+      PR.modes.passage = d; saveP();
+      ML.logRound(LOG_TOOL, RND);
+      return render();
+    }
+    return;
+  }
   const q = S.qs && S.qs[S.i];
   if (act==='hear'){
     if (S.mode==='pick') speak(plain(q.s, S.phase==='mark' ? S.sel : q.a));
