@@ -518,7 +518,9 @@ function renderStruct(){
 /* ---------- 2. Clue to character ---------- */
 function renderClue(){
   const q = S.qs[S.i];
-  let h = `<p class="prompt">Read the line. ${S.step===1 ? `What does it show about <b>${esc(q.who)}</b>?` : `Now tap the <b>clue word</b> in the line that tells you.`}</p>`;
+  const nClue = q.line.split(' ').filter(w => q.clue.includes(norm(w))).length;
+  const tapMsg = nClue > 1 ? `Now tap <b>a clue word</b> that tells you. There are <b>${nClue} clue words</b> in this line. One is enough.` : `Now tap the <b>clue word</b> that tells you.`;
+  let h = `<p class="prompt">Read the line. ${S.step===1 ? `What does it show about <b>${esc(q.who)}</b>?` : tapMsg}</p>`;
   if (S.step===1){
     h += `<p class="line"><span class="ref">From Stop Thief, ${esc(q.ref)}</span>${esc(q.line)}</p>
       <div class="opts">${S.opts.map((o,k) => `<button type="button" class="opt ${S.picks.includes(o)?'wrongpick':''}" data-o="${k}" ${S.picks.includes(o)?'disabled':''}>${esc(o)}</button>`).join('')}</div>`;
@@ -532,11 +534,11 @@ function renderClue(){
         if (S.clueDone && isClue) cls = 'clue';
         else if (S.wordPicks.includes(k)) cls = 'wrongpick';
         return `<button type="button" class="wbtn ${cls}" data-wd="${k}" ${S.clueDone||S.wordPicks.includes(k)?'disabled':''}>${esc(w)}</button>`; }).join('')}</div>`;
-    if (!S.clueDone && S.wordPicks.length) h += tryBox(`That word doesn't tell us much on its own. Which word helps you picture how ${esc(q.who)} feels or behaves?`, 1);
+    if (!S.clueDone && S.wordPicks.length) h += tryBox(`That word doesn't tell us much on its own. Which word helps you picture how ${esc(q.who)} feels or behaves?${nClue > 1 ? ` (There are ${nClue} clue words to choose from.)` : ''}`, 1);
     if (S.clueDone){
       const r = S.results[S.i];
       h += `<div class="fb ${r?'ok':'no'}"><span class="fb-head">${r==='first'?'Great detective work!':r?'You got there!':'Here is the clue.'}</span>
-        <p>The clue: <b>${esc(q.clue.join(', '))}</b>. ${esc(q.who)}: ${esc(q.a)}</p></div><div class="actions">${nextBtn()}</div>`;
+        <p>${nClue > 1 ? 'The clue words' : 'The clue word'}: <b>${esc(q.line.split(' ').filter(w => q.clue.includes(norm(w))).map(w => w.replace(/[^A-Za-z'’-]/g,'')).join(', '))}</b>. ${esc(q.who)}: ${esc(q.a)}</p></div><div class="actions">${nextBtn()}</div>`;
     }
   }
   stage.innerHTML = h;
