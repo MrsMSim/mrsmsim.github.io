@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dash, Hyphen or Ellipsis?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Same classroom look as Mrs Sim's other tools, in green.
+   Three colours for the three marks: green = hyphen (joins), blue = dash (adds or explains), purple = ellipsis (pauses). */
+:root{
+  --leaf:#EAF5EC; --card:#FFFFFF; --ink:#18301F; --muted:#4E6455; --line:#C4DCC9;
+  --brand:#1F7A45; --brand-dark:#155C33;
+  --hy:#1F7A45; --hy-soft:#DDF1E3;
+  --da:#1F5FAE; --da-soft:#DDE8F8;
+  --el:#7B3FB0; --el-soft:#EEE2F8;
+  --kw:#F4B11C; --kw-soft:#FFF3CF; --amber-line:#E2A31A;
+  --bad:#C23F2E; --bad-soft:#FBE2DD;
+  --display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;
+  --body:"Lexend","Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --emoji:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{background:var(--leaf);color:var(--ink);margin:0}
+body{font-family:var(--body);font-size:18px;line-height:1.5;padding:max(20px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(28px,5.6vw,42px);line-height:1.05;margin:0;text-wrap:balance}
+h1 .c-da{color:var(--da)} h1 .c-hy{color:var(--hy)} h1 .c-el{color:var(--el)}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;background:var(--card);padding:5px;border-radius:999px;border:2px solid var(--line)}
+.tab{font:inherit;font-size:15px;font-weight:500;border:0;background:transparent;color:var(--muted);padding:8px 16px;border-radius:999px;cursor:pointer}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{background:var(--brand);color:#fff}
+button:focus-visible{outline:3px solid var(--kw);outline-offset:3px}
+
+.whobar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 16px;font-size:16px}
+.whobar b{color:var(--brand-dark)}
+.linkbtn{font:inherit;font-size:15px;background:none;border:0;color:var(--brand-dark);text-decoration:underline;cursor:pointer;padding:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:14px;border:2px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--muted);background:var(--leaf)}
+.chip b{color:var(--ink)}
+
+.status{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:15px;color:var(--muted)}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--card);border:2px solid var(--line)}
+.dot.now{border-color:var(--ink)}
+.dot.ok{background:var(--brand);border-color:var(--brand)}
+.dot.later{background:var(--amber-line);border-color:var(--amber-line)}
+.dot.no{background:var(--bad);border-color:var(--bad)}
+.score{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+
+.stage{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:24px clamp(16px,4vw,32px) 28px;display:flex;flex-direction:column;gap:20px}
+.prompt{margin:0;color:var(--ink);font-size:clamp(18px,3.6vw,21px);font-weight:500;line-height:1.45;background:var(--kw-soft);border:2px solid var(--amber-line);border-left-width:8px;border-radius:14px;padding:10px 16px}
+.prompt::before{content:"👉";font-family:var(--emoji);margin-right:10px}
+.src{font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 -10px}
+.sentence{margin:0;font-size:clamp(22px,4.6vw,30px);font-weight:500;line-height:1.6;text-wrap:pretty}
+.gap{display:inline-flex;align-items:center;justify-content:center;min-width:1.6em;height:1.25em;vertical-align:-0.15em;border:3px dashed var(--muted);border-radius:8px;color:var(--muted);font-weight:700;padding:0 .2em}
+.gap.filled{border-style:solid;font-family:var(--display);font-size:1.15em;line-height:1}
+.gap.hyphen{border-color:var(--hy);color:var(--hy);background:var(--hy-soft)}
+.gap.dash{border-color:var(--da);color:var(--da);background:var(--da-soft)}
+.gap.ellipsis{border-color:var(--el);color:var(--el);background:var(--el-soft)}
+.gap.wrong{border-color:var(--bad);color:var(--bad);background:var(--bad-soft)}
+.mk{font-family:var(--display);font-weight:800;font-size:1.15em;padding:0 .12em;border-radius:6px}
+.mk.spot{background:var(--kw);color:var(--ink);outline:3px solid var(--amber-line)}
+.mk.hyphen{color:var(--hy)} .mk.dash{color:var(--da)} .mk.ellipsis{color:var(--el)}
+
+.marks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.markbtn{font:inherit;border:3px solid var(--line);background:var(--card);border-radius:18px;padding:12px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink);min-height:96px}
+.markbtn .sym{font-family:var(--display);font-weight:800;font-size:44px;line-height:1}
+.markbtn .nm{font-size:16px;font-weight:700}
+.markbtn.hyphen .sym{color:var(--hy)} .markbtn.dash .sym{color:var(--da)} .markbtn.ellipsis .sym{color:var(--el)}
+.markbtn:hover{border-color:var(--ink)}
+.markbtn[aria-pressed="true"].hyphen{border-color:var(--hy);background:var(--hy-soft)}
+.markbtn[aria-pressed="true"].dash{border-color:var(--da);background:var(--da-soft)}
+.markbtn[aria-pressed="true"].ellipsis{border-color:var(--el);background:var(--el-soft)}
+.markbtn:disabled{cursor:default;opacity:.55}
+.markbtn.used{opacity:.4;text-decoration:line-through}
+
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{font:inherit;font-size:19px;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:12px 16px;cursor:pointer;color:var(--ink)}
+.opt:hover{border-color:var(--ink)}
+.opt.right{border-color:var(--brand);background:var(--hy-soft);font-weight:700}
+.opt.wrongpick{border-color:var(--bad);background:var(--bad-soft)}
+.opt:disabled{cursor:default}
+
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{font:inherit;font-size:18px;font-weight:700;border:0;background:var(--brand);color:#fff;border-radius:999px;padding:12px 26px;cursor:pointer;min-height:48px}
+.btn:hover{background:var(--brand-dark)}
+.btn:disabled{background:#9DB5A5;cursor:default}
+.btn.ghost{background:var(--card);color:var(--brand-dark);border:2px solid var(--brand)}
+.speak{font:inherit;font-size:15px;font-weight:500;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer;min-height:44px}
+.speak:hover{border-color:var(--ink)}
+
+.fb{border-radius:14px;padding:12px 16px;display:flex;flex-direction:column;gap:6px}
+.fb p{margin:0}
+.fb-head{font-family:var(--display);font-weight:800;font-size:22px;line-height:1.2}
+.fb.ok{background:var(--hy-soft);border:2px solid var(--brand)} .fb.ok .fb-head{color:var(--brand-dark)}
+.fb.try{background:var(--kw-soft);border:2px solid var(--amber-line)} .fb.try .fb-head{color:#7A4E00}
+.fb.no{background:var(--bad-soft);border:2px solid var(--bad)} .fb.no .fb-head{color:var(--bad)}
+.tries-left{font-size:15px;color:var(--muted)}
+.whyq{font-family:var(--display);font-weight:800;font-size:24px;margin:0}
+
+.learn h2{font-family:var(--display);font-weight:800;font-size:clamp(26px,5vw,34px);line-height:1.1;margin:0}
+.learn{display:flex;flex-direction:column;gap:14px}
+.learn p{margin:0;font-size:20px}
+.bigsym{font-family:var(--display);font-weight:800;font-size:72px;line-height:1}
+.ex{font-size:clamp(19px,4vw,24px);font-weight:500;line-height:1.7;background:var(--leaf);border-radius:14px;padding:10px 16px}
+.ex.good{background:var(--hy-soft);border:2px solid var(--brand)}
+.ex.bad{background:var(--bad-soft);border:2px solid var(--bad)}
+.ex .tag{display:block;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);line-height:1.4}
+
+.end{display:flex;flex-direction:column;gap:16px;align-items:flex-start}
+.stars{font-size:44px;color:var(--kw);letter-spacing:4px}
+.sumgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;width:100%}
+.sum{border:2px solid var(--line);border-radius:14px;padding:10px 14px}
+.sum b{display:block;font-size:26px;font-family:var(--display)}
+
+.rules-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rules-head h2{font-family:var(--display);font-size:24px;margin:0}
+.toggle{font:inherit;font-size:15px;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;cursor:pointer}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rule{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 14px;font-size:16px}
+.rule .s{font-family:var(--display);font-weight:800;font-size:32px;line-height:1;margin-right:6px}
+.rule.hyphen{border-color:var(--hy)} .rule.hyphen .s{color:var(--hy)}
+.rule.dash{border-color:var(--da)} .rule.dash .s{color:var(--da)}
+.rule.ellipsis{border-color:var(--el)} .rule.ellipsis .s{color:var(--el)}
+.namebox{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+
+@media (max-width:640px){
+  .rules{grid-template-columns:1fr}
+  .markbtn .sym{font-size:36px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span class="c-da">Dash</span>, <span class="c-hy">Hyphen</span> or <span class="c-el">Ellipsis</span>?</h1>
+    <div class="tabs" role="tablist" aria-label="Activity" id="tabs"></div>
+  </header>
+  <div class="whobar">
+    <div>Practising: <b id="who">—</b> <button type="button" class="linkbtn" id="change">Not you?</button></div>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="status">
+    <span id="qnum"></span>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <span class="score" id="score"></span>
+  </div>
+  <main class="stage" id="stage" aria-live="polite"></main>
+  <section aria-labelledby="rules-h">
+    <div class="rules-head">
+      <h2 id="rules-h">Remember</h2>
+      <button class="toggle" id="hint-toggle" aria-pressed="true">Hide hints</button>
+    </div>
+    <div class="rules" id="rules" style="margin-top:8px">
+      <div class="rule hyphen"><span class="s">-</span><b>Hyphen</b> joins words to make one word: <i>rip-off</i>, <i>well-known</i> singer.</div>
+      <div class="rule dash"><span class="s">—</span><b>Dash</b> adds extra information or explains an idea: <i>It's easy — everybody does it.</i></div>
+      <div class="rule ellipsis"><span class="s">…</span><b>Ellipsis</b> shows a pause, or that words are left out or unfinished: <i>Um… can I explain?</i></div>
+    </div>
+  </section>
+</div>
+<script>
+/* ===== Mrs Sim's Practice Logger — student picker + summary logging (same block in every tool) =====
+   - Students pick Class → Nickname once per device (shared by all tools on mrsmsim.github.io).
+   - Add ?share to the URL for colleagues: no picker, nothing saved.
+   - Rounds are queued on the device and sent when online. */
+const ML = (() => {
+  const LOG_URL = 'https://script.google.com/macros/s/AKfycbxJVYo_NyivesVHcDL_iUPE2ts8uJCOMpuH3vLR8jP8oacPWkY4ZKOAccEy28CvgjvA/exec';
+  const K_ID = 'mrsSim.detective', K_Q = 'mrsSim.logQueue', K_R = 'mrsSim.roster';
+  const SHARE = new URLSearchParams(location.search).has('share');
+  let guest = false, roster = null, flushing = false, after = null;
+  const get = (k, f) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : f; } catch (e) { return f; } };
+  const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+
+  const css = document.createElement('style');
+  css.textContent = `
+  .ml-modal{position:fixed;inset:0;background:rgba(30,30,45,.55);display:none;align-items:center;justify-content:center;z-index:9999;padding:16px;font-family:inherit}
+  .ml-modal.show{display:flex}
+  .ml-box{background:#FFFDF8;border-radius:20px;max-width:620px;width:100%;max-height:90vh;overflow:auto;padding:22px;box-shadow:0 10px 40px rgba(0,0,0,.25);text-align:center;color:#2E2A3A}
+  .ml-box h2{margin:0 0 6px;font-size:1.5rem}
+  .ml-box p{margin:0 0 14px}
+  .ml-grid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:14px}
+  .ml-grid button{font:inherit;font-size:1.15rem;font-weight:700;padding:14px 18px;min-width:120px;border-radius:14px;border:2px solid #6B5B95;background:#fff;color:#4A3D6E;cursor:pointer}
+  .ml-grid button:hover,.ml-grid button:focus{background:#E3A340;border-color:#C97F1E;color:#fff;outline:none}
+  .ml-link{font:inherit;background:none;border:none;color:#6B5B95;text-decoration:underline;cursor:pointer;margin:4px 8px}
+  .ml-msg{font-weight:700;color:#C0473D;min-height:1.2em}`;
+  document.head.appendChild(css);
+
+  const modal = document.createElement('div');
+  modal.className = 'ml-modal';
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.innerHTML = `<div class="ml-box">
+      <h2>👋 Who is practising today?</h2>
+      <p class="ml-step">Tap your class.</p>
+      <div class="ml-grid"></div>
+      <div class="ml-msg"></div>
+      <button type="button" class="ml-link ml-back" hidden>← Back to classes</button>
+      <button type="button" class="ml-link ml-guest">Just play — don't save my progress</button>
+    </div>`;
+  document.body.appendChild(modal);
+  const $m = s => modal.querySelector(s);
+
+  function buttons(list, onPick) {
+    const g = $m('.ml-grid'); g.innerHTML = '';
+    list.forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => onPick(t); g.appendChild(b); });
+  }
+  async function loadRoster() {
+    try {
+      const r = await fetch(LOG_URL + '?action=roster'); const d = await r.json();
+      if (d && d.roster) { roster = d.roster; put(K_R, roster); return; }
+    } catch (e) {}
+    roster = get(K_R, null);
+  }
+  function showClasses() {
+    $m('.ml-step').textContent = 'Tap your class.'; $m('.ml-back').hidden = true;
+    const classes = roster ? Object.keys(roster) : [];
+    $m('.ml-msg').textContent = classes.length ? '' : 'Cannot load the class list. Check the internet, or tap "Just play".';
+    buttons(classes, cls => {
+      $m('.ml-step').textContent = `Class ${cls}: tap your name.`; $m('.ml-back').hidden = false;
+      buttons(roster[cls], nick => { put(K_ID, { cls, nick }); guest = false; close(); });
+    });
+  }
+  function close() { modal.classList.remove('show'); const cb = after; after = null; if (cb) cb(); }
+  async function open(cb) {
+    after = cb || null; modal.classList.add('show');
+    $m('.ml-msg').textContent = 'Loading…'; $m('.ml-grid').innerHTML = '';
+    roster = null; await loadRoster(); showClasses();
+  }
+  $m('.ml-back').onclick = showClasses;
+  $m('.ml-guest').onclick = () => { guest = true; close(); };
+
+  function who() { return (SHARE || guest) ? null : get(K_ID, null); }
+  function needsPick() { return !SHARE && !guest && !get(K_ID, null); }
+  function label() {
+    if (SHARE) return 'Practice mode';
+    if (guest) return 'Visitor (not saved)';
+    const w = get(K_ID, null); return w ? `${w.nick} (${w.cls})` : 'Choose your name';
+  }
+  function forget() { try { localStorage.removeItem(K_ID); } catch (e) {} guest = false; }
+
+  // skills: { "Sub-skill name": [true, false, ...] }  — first-try results for this round
+  function logRound(tool, skills) {
+    const w = who(); if (!w) return;
+    const clean = {}; Object.keys(skills).forEach(k => { if (skills[k] && skills[k].length) clean[k] = skills[k].map(Boolean); });
+    if (!Object.keys(clean).length) return;
+    const q = get(K_Q, []);
+    q.push({ tool, cls: w.cls, nick: w.nick, roundId: Date.now() + '-' + Math.random().toString(36).slice(2, 8), skills: clean });
+    put(K_Q, q); flush();
+  }
+  async function flush() {
+    if (flushing) return; flushing = true;
+    let q = get(K_Q, []);
+    while (q.length) {
+      try {
+        await fetch(LOG_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(q[0]) });
+        q.shift(); put(K_Q, q);
+      } catch (e) { break; }
+    }
+    flushing = false;
+  }
+  window.addEventListener('online', flush);
+  flush();
+  return { SHARE, open, needsPick, label, who, forget, logRound, isGuest: () => guest };
+})();
+</script>
+<script>
+/* ---------- Dash, Hyphen or Ellipsis? ----------
+   P6 EL Unit 1 (Stop Thief), Grammar 2. Items marked src:true come from the STELLAR Reader or LS1.3.
+   In each sentence, {} is the gap. Write the sentence with the spacing the CORRECT mark needs. */
+const LOG_TOOL = 'Dash, Hyphen or Ellipsis';
+const KEY = 'dhe';
+const MARKS = {
+  hyphen:   { ch:'-', name:'hyphen',   Name:'Hyphen',   a:'a hyphen' },
+  dash:     { ch:'—', name:'dash',     Name:'Dash',     a:'a dash' },
+  ellipsis: { ch:'…', name:'ellipsis', Name:'Ellipsis', a:'an ellipsis' }
+};
+const ORDER = ['hyphen','dash','ellipsis'];
+const REASONS = {
+  join:       { mark:'hyphen',   t:'It joins words to make one word.' },
+  explain:    { mark:'dash',     t:'It adds extra information or explains the first part.' },
+  pause:      { mark:'ellipsis', t:'It shows a pause or hesitation.' },
+  unfinished: { mark:'ellipsis', t:'It shows the words trail off or are unfinished.' }
+};
+
+/* Pick the mark: s = sentence, a = answer, why = reason key, h = hint (always a question) */
+const PICK = [
+  // hyphen
+  {s:'"Shop prices are a rip{}off!" Kayley said.', a:'hyphen', why:'join', src:true, h:'Is "rip off" two separate ideas here, or one word that means "too expensive"?'},
+  {s:'Jade wanted a brand{}new calculator for secondary school.', a:'hyphen', why:'join', h:'Do "brand" and "new" work together as one word to describe the calculator?'},
+  {s:'The well{}known author visited our school.', a:'hyphen', why:'join', h:'Do "well" and "known" come before the noun and describe it together?'},
+  {s:'My grandmother turned eighty{}two last week.', a:'hyphen', why:'join', h:'How do we write numbers like 21 to 99 in words?'},
+  {s:'Mrs Hall offered Jade a part{}time job.', a:'hyphen', why:'join', h:'Are "part" and "time" joined to describe the kind of job?'},
+  {s:'In our long{}term plans, our school can publish inspiring stories.', a:'hyphen', why:'join', src:true, h:'Is "long term" one describing word for "plans"?'},
+  {s:'I saw a well{}dressed woman slip a shirt into her bag.', a:'hyphen', why:'join', src:true, h:'Which two words join up to describe the woman?'},
+  {s:'Kayley gave a half{}hearted shrug.', a:'hyphen', why:'join', h:'Is "half hearted" one describing word for the shrug?'},
+  // dash
+  {s:'"It\'s easy {} everybody does it."', a:'dash', why:'explain', src:true, h:'Does the second part explain why Kayley thinks it is easy?'},
+  {s:'Our bags were packed {} we were ready to go.', a:'dash', why:'explain', h:'Does the second part explain what the first part means?'},
+  {s:'That showed integrity {} doing the right thing when no one is looking.', a:'dash', why:'explain', src:true, h:'Does the second part explain what "integrity" means?'},
+  {s:'Jade had only one thing on her mind {} the shiny calculator.', a:'dash', why:'explain', h:'Does the second part tell us exactly what was on her mind?'},
+  {s:'There was only one way to fix her mistake {} say sorry.', a:'dash', why:'explain', h:'Does the second part tell us what the one way was?'},
+  {s:'Jade learnt an important lesson {} stealing is never worth it.', a:'dash', why:'explain', h:'Does the second part tell us what the lesson was?'},
+  {s:'The shop had everything Jade needed {} pens, refills and calculators.', a:'dash', why:'explain', h:'Does the second part give extra information about "everything"?'},
+  {s:'Mrs Hall was strict {} but she was also fair.', a:'dash', why:'explain', h:'Is the writer adding an extra thought about Mrs Hall?'},
+  // ellipsis
+  {s:'"It\'s Mrs Hall from Centre City Books here{} I\'ve got a secondary school girl we caught shoplifting."', a:'ellipsis', why:'pause', src:true, h:'Is Mrs Hall stopping to listen to the person on the phone?'},
+  {s:'"Oh, I certainly did not expect{} expect that!" Jade stammered.', a:'ellipsis', why:'pause', src:true, h:'Jade "stammered". Is she speaking smoothly, or pausing?'},
+  {s:'"Um{} can I explain?" Jade whispered.', a:'ellipsis', why:'pause', h:'Is Jade unsure and pausing before she speaks?'},
+  {s:'"Well{} maybe I could ask Dad," Jade said slowly.', a:'ellipsis', why:'pause', h:'"Said slowly": is there a pause while Jade thinks?'},
+  {s:'"The answer is{}" Wei Ning stopped to think.', a:'ellipsis', why:'unfinished', h:'Did Wei Ning finish her sentence?'},
+  {s:'"If only I had listened to Dad{}" Jade sighed.', a:'ellipsis', why:'unfinished', h:'Does Jade\'s sentence trail off at the end?'},
+  {s:'"I was going to tell you, but{}" Her voice trailed off.', a:'ellipsis', why:'unfinished', h:'Her voice "trailed off". Did she finish what she was saying?'},
+  {s:'Fariz is unsure{}', a:'ellipsis', why:'unfinished', h:'Is the thought finished, or is something left unsaid?'}
+];
+
+/* Spot the mistake: shown = the mark on screen, a = 'ok' or the mark it should be, or 'none' (no mark needed) */
+const SPOT = [
+  {s:'"Shop prices are a rip{}off!"', shown:'dash', a:'hyphen', ex:'"Rip-off" is one word made of two, so it needs a hyphen.', h:'Is the mark joining two words, or separating two ideas?'},
+  {s:'"It\'s easy {} everybody does it."', shown:'hyphen', a:'dash', ex:'The second part explains the first, so it needs a dash. A hyphen only joins words.', h:'Is this mark joining two words, or separating two ideas?'},
+  {s:'The singer is well{}known.', shown:'hyphen', a:'none', ex:'"Well known" comes after "is", not before a noun, so it needs no hyphen. Compare: a well-known singer.', h:'Do "well known" come BEFORE a noun here, or after "is"?'},
+  {s:'Jade bought a brand{}new calculator.', shown:'hyphen', a:'ok', ex:'"Brand-new" is two words joined to describe the calculator, so the hyphen is right.', h:'Do the two words work together to describe a noun?'},
+  {s:'"Um{} can I explain?" Jade whispered.', shown:'ellipsis', a:'ok', ex:'Jade is unsure and pauses, so the ellipsis is right.', h:'Is Jade pausing?'},
+  {s:'Our bags were packed{} we were ready to go.', shown:'ellipsis', a:'dash', ex:'Nobody is pausing. The second part explains the first, so it needs a dash.', h:'Is someone hesitating, or does the second part explain the first?'},
+  {s:'My grandmother is eighty{}two.', shown:'dash', a:'hyphen', ex:'Numbers from twenty-one to ninety-nine take a hyphen.', h:'Is the mark joining parts of one number?'},
+  {s:'That showed integrity {} doing the right thing when no one is looking.', shown:'dash', a:'ok', ex:'The second part explains what integrity means, so the dash is right.', h:'Does the second part explain the first?'},
+  {s:'Fariz is unsure{}', shown:'dash', a:'ellipsis', ex:'The thought trails off and is unfinished, so it needs an ellipsis.', h:'Does the sentence trail off?'},
+  {s:'Mrs Hall offered Jade a part{}time job.', shown:'hyphen', a:'ok', ex:'"Part-time" joins two words to describe the job, so the hyphen is right.', h:'Are two words joined to describe "job"?'},
+  {s:'Jade had one thing on her mind{}the calculator.', shown:'hyphen', a:'dash', ex:'The second part tells us what was on her mind, so it needs a dash, with spaces.', h:'Is "mind-the" one word, or are these two separate ideas?'},
+  {s:'"The answer is{}" Wei Ning stopped to think.', shown:'ellipsis', a:'ok', ex:'Wei Ning does not finish her sentence, so the ellipsis is right.', h:'Did she finish her sentence?'},
+  {s:'This is a well{}known story.', shown:'dash', a:'hyphen', ex:'"Well-known" comes before the noun "story", so it needs a hyphen.', h:'Do "well known" come before a noun here?'}
+];
+
+const MODES = {pick:'Pick the mark', spot:'Spot the mistake'};
+const N = {pick:9, spot:8};
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const stage = $('#stage');
+const esc = t => String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const parts = s => { const [b,a] = s.split('{}'); return [b.replace(/\s+$/,''), a.replace(/^\s+/,'')]; };
+const tight = a => /^["'?!.,;:]/.test(a) || a==='';
+// Join the two parts with mark m (or 'none' / null for the gap), as HTML. wrap(ch) returns the HTML for the mark.
+function joinWith(s, m, wrap){
+  const [b,a] = parts(s);
+  if (m==='none') return esc(b) + ' ' + esc(a);
+  if (!m) return esc(b) + ' ' + wrap('?') + (tight(a) ? '' : ' ') + esc(a);
+  const w = wrap(MARKS[m].ch);
+  if (m==='hyphen') return esc(b) + w + esc(a);
+  if (m==='dash') return esc(b) + ' ' + w + (a ? (tight(a) ? '' : ' ') + esc(a) : '');
+  return esc(b) + w + (tight(a) ? '' : ' ') + esc(a);
+}
+// Spot the mistake shows the wrong mark with the sentence's own spacing, as a student might write it.
+function rawWith(s, wrap){ const [b,a] = s.split('{}'); return esc(b) + wrap + esc(a); }
+function plain(s, m){ const d = document.createElement('div'); d.innerHTML = joinWith(s, m, ch => ch==='?' ? ', blank, ' : ch); return d.textContent; }
+function speak(text){
+  try{
+    const syn = window.speechSynthesis; if(!syn) return;
+    syn.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = 0.85;
+    const v = syn.getVoices().find(v => /^en[-_](GB|SG|AU)/i.test(v.lang));
+    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-GB';
+    syn.speak(u);
+  }catch(e){}
+}
+
+/* ---------- progress on this device ---------- */
+const blankP = () => ({modes:{}});
+let PR = blankP();
+try { const j = JSON.parse(localStorage.getItem(KEY+'-progress') || 'null'); if (j && typeof j==='object') PR = Object.assign(blankP(), j); } catch(e){}
+function saveP(){ try { localStorage.setItem(KEY+'-progress', JSON.stringify(PR)); } catch(e){} }
+const starsFor = (score, max) => { const r = score/max; return r>=.9?3:r>=.6?2:r>=.3?1:0; };
+
+let S;
+let RND = {}; // first-try results this round, by sub-skill (for the Practice Logger)
+const logFirst = (skill, ok) => { (RND[skill] = RND[skill] || []).push(!!ok); };
+
+function renderWho(){
+  $('#who').textContent = ML.label();
+  $('#change').hidden = ML.SHARE;
+  $('#chips').innerHTML = Object.keys(MODES).map(m => {
+    const d = PR.modes[m];
+    return `<span class="chip"><b>${MODES[m]}</b> ${d ? '★'.repeat(d.best)+'☆'.repeat(3-d.best) : 'not yet'}</span>`;
+  }).join('');
+}
+$('#change').addEventListener('click', () => { ML.forget(); ML.open(() => { renderWho(); newRound(S ? S.mode : 'pick'); }); });
+
+/* ---------- rounds ---------- */
+function pickSet(){
+  // 3 of each mark, mixed up
+  const out = [];
+  ORDER.forEach(m => out.push(...shuffle(PICK.filter(p => p.a===m)).slice(0, N.pick/3)));
+  return shuffle(out);
+}
+function spotSet(){
+  const ok = shuffle(SPOT.filter(x => x.a==='ok')).slice(0,3);
+  const fix = shuffle(SPOT.filter(x => x.a!=='ok')).slice(0, N.spot-3);
+  return shuffle(ok.concat(fix));
+}
+function newRound(mode){
+  RND = {};
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.mode===mode)));
+  try{ speechSynthesis.cancel(); }catch(e){}
+  if (mode==='learn'){ S = {mode, i:0, n:LEARN.length}; return render(); }
+  const qs = mode==='pick' ? pickSet() : spotSet();
+  S = {mode, qs, n:qs.length, i:0, score:0, results:[], done:false};
+  startQ();
+}
+function startQ(){
+  Object.assign(S, {sel:null, tries:0, used:[], phase:'mark', settled:false, whyPick:null, spotPick:null, spotUsed:[]});
+  const q = S.qs[S.i];
+  if (S.mode==='pick'){
+    const own = REASONS[q.why].mark;
+    const others = shuffle(Object.keys(REASONS).filter(k => REASONS[k].mark!==own)).slice(0,2);
+    S.whyOpts = shuffle([q.why, ...others]);
+  } else {
+    S.spotOpts = ['ok', ...ORDER.filter(m => m!==q.shown), 'none'];
+  }
+  render();
+}
+function next(){
+  S.i++;
+  if (S.i >= S.n){
+    S.done = true;
+    const d = PR.modes[S.mode] || {rounds:0, best:0};
+    d.rounds++; d.best = Math.max(d.best, starsFor(S.score, S.n));
+    PR.modes[S.mode] = d; saveP();
+    ML.logRound(LOG_TOOL, RND);
+    return render();
+  }
+  startQ();
+}
+
+function renderStatus(){
+  if (S.mode==='learn'){
+    $('#qnum').textContent = `Learn it: card ${S.i+1} of ${S.n}`;
+    $('#score').textContent = '';
+    $('#dots').innerHTML = Array.from({length:S.n},(_,k)=>`<span class="dot ${k<S.i?'ok':k===S.i?'now':''}"></span>`).join('');
+    return;
+  }
+  $('#qnum').textContent = S.done ? 'Finished!' : `Question ${S.i+1} of ${S.n}`;
+  $('#score').textContent = `Score: ${S.score} / ${S.n}`;
+  $('#dots').innerHTML = Array.from({length:S.n},(_,k)=>{
+    const r = S.results[k];
+    const c = r==='first'?'ok':r==='later'?'later':r===false?'no':(k===S.i&&!S.done?'now':'');
+    return `<span class="dot ${c}"></span>`;
+  }).join('');
+}
+function render(){
+  renderWho();
+  if (ML.needsPick()) return renderName();
+  renderStatus();
+  if (S.mode==='learn') return renderLearn();
+  if (S.done) return renderEnd();
+  (S.mode==='pick' ? renderPick : renderSpot)(S.qs[S.i]);
+}
+function renderName(){
+  $('#qnum').textContent = ''; $('#score').textContent = ''; $('#dots').innerHTML = '';
+  stage.innerHTML = `<div class="namebox"><p class="prompt">Choose your name to start.</p>
+    <div class="actions"><button class="btn" type="button" data-act="name">👋 Choose my name</button></div></div>`;
+  ML.open(() => render());
+}
+const srcTag = q => q.src ? `<p class="src">From Stop Thief</p>` : '';
+const nextBtn = () => `<button class="btn" type="button" data-act="next">${S.i===S.n-1 ? 'See my score' : 'Next'}</button>`;
+
+/* ---------- Pick the mark ---------- */
+function renderPick(q){
+  const showMark = S.phase==='mark' ? S.sel : q.a;
+  const gapCls = S.phase!=='mark' ? q.a : (S.sel || '');
+  const sentence = joinWith(q.s, showMark, ch => `<span class="gap ${showMark?'filled':''} ${gapCls}">${esc(ch)}</span>`);
+  let h = `<p class="prompt">${S.phase==='mark'
+      ? 'Tap a mark to put it in the gap. Read the sentence. <b>Does it make sense?</b> Then press Check.'
+      : 'Now think about <b>why</b> this mark fits.'}</p>
+    ${srcTag(q)}<p class="sentence">${sentence}</p>`;
+  h += `<div class="marks" role="group" aria-label="Choose a mark">${ORDER.map(m => {
+      const used = S.used.includes(m);
+      return `<button type="button" class="markbtn ${m} ${used?'used':''}" data-mark="${m}" aria-pressed="${S.sel===m}" ${S.phase!=='mark'||used?'disabled':''}>
+        <span class="sym" aria-hidden="true">${MARKS[m].ch}</span><span class="nm">${MARKS[m].Name}</span></button>`; }).join('')}</div>`;
+  if (S.phase==='mark'){
+    h += `<div class="actions"><button class="btn" type="button" data-act="check" ${S.sel?'':'disabled'}>Check</button>
+      <button class="speak" type="button" data-act="hear">🔊 Hear it</button></div>`;
+    if (S.tries > 0){
+      const left = 3 - S.tries;
+      const extra = S.tries===2 ? `<p>Look at the <b>Remember</b> box below. Which mark does this job?</p>` : '';
+      h += `<div class="fb try"><span class="fb-head">Not yet. Think again!</span><p>${esc(q.h)}</p>${extra}<p class="tries-left">${left} ${left===1?'try':'tries'} left</p></div>`;
+    }
+  } else {
+    const got = S.results[S.i];
+    h += got ? `<div class="fb ok"><span class="fb-head">${got==='first'?'Well done!':'You fixed it!'}</span><p>It needs ${MARKS[q.a].a}.</p></div>`
+             : `<div class="fb no"><span class="fb-head">Let's look at the answer.</span><p>It needs ${MARKS[q.a].a}. ${esc(q.h)}</p></div>`;
+    h += `<p class="whyq">Why does ${MARKS[q.a].a} fit here?</p><div class="opts">${S.whyOpts.map(k => {
+        let cls = '';
+        if (S.whyPick){ if (k===q.why) cls='right'; else if (k===S.whyPick) cls='wrongpick'; }
+        return `<button type="button" class="opt ${cls}" data-why="${k}" ${S.whyPick?'disabled':''}>${esc(REASONS[k].t)}</button>`; }).join('')}</div>`;
+    if (S.whyPick){
+      h += S.whyPick===q.why
+        ? `<div class="fb ok"><span class="fb-head">That's the reason!</span></div>`
+        : `<div class="fb no"><span class="fb-head">Not quite.</span><p>${MARKS[q.a].Name}: ${esc(REASONS[q.why].t)} The reason you picked is the job of ${MARKS[REASONS[S.whyPick].mark].a}.</p></div>`;
+      h += `<div class="actions">${nextBtn()}<button class="speak" type="button" data-act="hear">🔊 Hear it</button></div>`;
+    }
+  }
+  stage.innerHTML = h;
+}
+function checkPick(q){
+  S.tries++;
+  const ok = S.sel===q.a;
+  if (S.tries===1) logFirst(MARKS[q.a].Name, ok);
+  if (ok){ S.results[S.i] = S.tries===1 ? 'first' : 'later'; S.score++; S.phase='why'; }
+  else {
+    S.used.push(S.sel); S.sel = null;
+    if (S.tries >= 3){ S.results[S.i] = false; S.phase='why'; }
+  }
+}
+
+/* ---------- Spot the mistake ---------- */
+const spotLabel = (k, q) => k==='ok' ? `✔ It's correct`
+  : k==='none' ? `Take it out: no mark needed`
+  : `Change it to ${MARKS[k].a} ( ${MARKS[k].ch} )`;
+function renderSpot(q){
+  const sentence = S.settled
+    ? joinWith(q.s, q.a==='ok' ? q.shown : q.a, ch => `<span class="mk ${q.a==='ok'?q.shown:q.a}">${esc(ch)}</span>`)
+    : rawWith(q.s, `<span class="mk spot">${esc(MARKS[q.shown].ch)}</span>`);
+  let h = `<p class="prompt">Look at the <b>highlighted mark</b>. Is it right? If not, how should it be fixed?</p>
+    <p class="sentence">${sentence}</p>
+    <div class="opts">${S.spotOpts.map(k => {
+      let cls = '';
+      if (S.settled && k===q.a) cls='right';
+      else if (S.spotUsed.includes(k)) cls='wrongpick';
+      return `<button type="button" class="opt ${cls}" data-spot="${k}" ${S.settled||S.spotUsed.includes(k)?'disabled':''}>${spotLabel(k,q)}</button>`; }).join('')}</div>`;
+  if (!S.settled && S.spotUsed.length){
+    h += `<div class="fb try"><span class="fb-head">Not yet. Think again!</span><p>${esc(q.h)}</p><p class="tries-left">1 try left</p></div>`;
+  }
+  if (S.settled){
+    const got = S.results[S.i];
+    h += `<div class="fb ${got?'ok':'no'}"><span class="fb-head">${got==='first'?'Good spotting!':got?'You fixed it!':'Here is the answer.'}</span><p>${esc(q.ex)}</p></div>
+      <div class="actions">${nextBtn()}<button class="speak" type="button" data-act="hear">🔊 Hear it</button></div>`;
+  }
+  stage.innerHTML = h;
+}
+function checkSpot(q, k){
+  const ok = k===q.a;
+  const first = S.spotUsed.length===0;
+  if (first) logFirst('Spot the mistake', ok);
+  if (ok){ S.results[S.i] = first ? 'first' : 'later'; S.score++; S.settled = true; }
+  else { S.spotUsed.push(k); if (!first){ S.results[S.i] = false; S.settled = true; } }
+}
+
+/* ---------- Learn it ---------- */
+const LEARN = [
+  {t:'Hyphen', m:'hyphen', p:'A hyphen <b>joins words</b> to make one word. It is short and has <b>no spaces</b>.',
+   ex:[['good','Shop prices are a <b>rip-off</b>!'],['good','My grandmother is <b>eighty-two</b>.']]},
+  {t:'Hyphen or no hyphen?', m:'hyphen', p:'Use a hyphen when the joined words come <b>before</b> a noun. After "is" or "was", leave it out.',
+   ex:[['good','She is a <b>well-known</b> singer.'],['good','The singer is <b>well known</b>.'],['bad','The singer is <b>well-known</b>.']]},
+  {t:'Dash', m:'dash', p:'A dash <b>adds extra information</b> or <b>explains</b> the first part. It is long and has a space on each side.',
+   ex:[['good','"It\'s easy <b>—</b> everybody does it." <span class="tag">From Stop Thief</span>'],['good','Our bags were packed <b>—</b> we were ready to go.']]},
+  {t:'Ellipsis', m:'ellipsis', p:'An ellipsis is three dots. It shows a <b>pause</b> or <b>hesitation</b>, or that words <b>trail off</b>.',
+   ex:[['good','"It\'s Mrs Hall from Centre City Books here<b>…</b> I\'ve got a secondary school girl we caught shoplifting." <span class="tag">From Stop Thief</span>'],['good','"If only I had listened<b>…</b>" Jade sighed.']]},
+  {t:'Don\'t mix them up', m:null, p:'Ask yourself: am I <b>joining</b> words, <b>explaining</b> an idea, or <b>pausing</b>?',
+   ex:[['bad','It\'s easy <b>-</b> everybody does it. <span class="tag">A hyphen can\'t separate ideas</span>'],['bad','Our bags were packed<b>…</b> we were ready to go. <span class="tag">Nobody is pausing here</span>'],['good','It\'s easy <b>—</b> everybody does it.']]}
+];
+function renderLearn(){
+  const c = LEARN[S.i];
+  const sym = c.m ? `<span class="bigsym" style="color:var(--${c.m==='hyphen'?'hy':c.m==='dash'?'da':'el'})" aria-hidden="true">${MARKS[c.m].ch}</span>` : '';
+  stage.innerHTML = `<div class="learn">${sym}<h2>${c.t}</h2><p>${c.p}</p>
+    ${c.ex.map(([k,t]) => `<div class="ex ${k}"><span class="tag">${k==='good'?'✔ Right':'✘ Wrong'}</span>${t}</div>`).join('')}
+    <div class="actions">${S.i>0?'<button class="btn ghost" type="button" data-act="lprev">Back</button>':''}
+      ${S.i<S.n-1?'<button class="btn" type="button" data-act="lnext">Next</button>':'<button class="btn" type="button" data-act="go-pick">Start practising</button>'}</div></div>`;
+}
+
+/* ---------- End ---------- */
+function renderEnd(){
+  const st = starsFor(S.score, S.n);
+  const sums = ['Hyphen','Dash','Ellipsis','Explain why','Spot the mistake'].filter(k => RND[k]).map(k => [k, RND[k]]).map(([k,v]) => `<div class="sum">${esc(k)}<b>${v.filter(Boolean).length} / ${v.length}</b>right first time</div>`).join('');
+  const other = S.mode==='pick' ? 'spot' : 'pick';
+  stage.innerHTML = `<div class="end">
+    <div class="stars" aria-label="${st} stars out of 3">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div>
+    <h2 class="whyq">You scored ${S.score} out of ${S.n}.</h2>
+    <div class="sumgrid">${sums}</div>
+    <p class="prompt">Which mark do you find hardest? What question will you ask yourself next time to choose the right one?</p>
+    <div class="actions"><button class="btn" type="button" data-act="again">Play again</button>
+      <button class="btn ghost" type="button" data-act="other" data-to="${other}">Try ${MODES[other]}</button></div></div>`;
+}
+
+/* ---------- events ---------- */
+stage.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  const act = t.dataset.act;
+  if (act==='name') return ML.open(() => render());
+  if (act==='lnext'){ S.i++; return render(); }
+  if (act==='lprev'){ S.i--; return render(); }
+  if (act==='go-pick') return newRound('pick');
+  if (act==='again') return newRound(S.mode);
+  if (act==='other') return newRound(t.dataset.to);
+  if (act==='next') return next();
+  const q = S.qs && S.qs[S.i];
+  if (act==='hear'){
+    if (S.mode==='pick') speak(plain(q.s, S.phase==='mark' ? S.sel : q.a));
+    else if (S.settled) speak(plain(q.s, q.a==='ok' ? q.shown : q.a));
+    else { const d = document.createElement('div'); d.innerHTML = rawWith(q.s, MARKS[q.shown].ch); speak(d.textContent); }
+    return;
+  }
+  if (t.dataset.mark && S.phase==='mark'){ S.sel = t.dataset.mark; return render(); }
+  if (act==='check' && S.sel){ checkPick(q); return render(); }
+  if (t.dataset.why && !S.whyPick){ S.whyPick = t.dataset.why; logFirst('Explain why', S.whyPick===q.why); return render(); }
+  if (t.dataset.spot && !S.settled){ checkSpot(q, t.dataset.spot); return render(); }
+});
+
+$('#tabs').innerHTML = `<button class="tab" role="tab" data-mode="learn" aria-selected="false">📖 Learn it</button>` +
+  Object.entries(MODES).map(([m,l]) => `<button class="tab" role="tab" data-mode="${m}" aria-selected="false">${l}</button>`).join('');
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => { if (ML.needsPick()) return render(); newRound(t.dataset.mode); try{ window.scrollTo(0,0); }catch(e){} }));
+
+let hints = true;
+try { const h = localStorage.getItem(KEY+'-hints'); if (h!==null) hints = h==='1'; } catch(e){}
+function applyHints(){
+  $('#rules').hidden = !hints;
+  const b = $('#hint-toggle'); b.textContent = hints ? 'Hide hints' : 'Show hints'; b.setAttribute('aria-pressed', String(hints));
+}
+$('#hint-toggle').addEventListener('click', () => { hints=!hints; try{ localStorage.setItem(KEY+'-hints', hints?'1':'0'); }catch(e){} applyHints(); });
+applyHints();
+try { speechSynthesis.getVoices(); } catch(e){}
+
+newRound('learn');
+</script>
+</body>
+</html>
