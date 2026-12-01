@@ -158,6 +158,7 @@ h1 .c-a{color:var(--brand)} h1 .c-b{color:var(--ink)}
 .wbtn.clue{background:var(--kw);border-color:var(--amber-line);font-weight:700}
 .wbtn.wrongpick{background:var(--bad-soft);border-color:var(--bad)}
 .wbtn:disabled{cursor:default}
+.wdash{font-size:clamp(19px,4vw,24px);align-self:center;padding:0 2px}
 .hl{background:var(--kw);border-radius:6px;padding:0 .2em;font-weight:700}
 .tf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .tf .opt{text-align:center;font-family:var(--display);font-weight:800;font-size:26px}
@@ -336,6 +337,49 @@ const CLUES = [
   {who:'Kayley', line:'"Shops here won\'t give me a job. They know I steal things."', ref:'lines 137–138', a:'Her stealing had given her a bad name with the shops.', x:['She did not want a job.','The shops had no jobs to give.'], clue:['know','steal'], h:'Why won\'t the shops give Kayley a job?'}
 ];
 
+/* 2b. Which word / 3-word phrase tells you that…? (PSLE style). ans = the exact word(s) in the text */
+const FIND = [
+  {q:'Which <b>word</b> in line 7 tells you that Kayley took the calculator without paying?', ref:'lines 6–8',
+   text:'Kayley grinned. "Didn\'t buy it. Swiped it from Centre City Books. It\'s easy — everybody does it. Anyway, shop prices are a rip-off!"',
+   ans:['swiped'], h:'Kayley says she "didn\'t buy it". Which word tells you what she did instead?'},
+  {q:'Which <b>3-word phrase</b> in lines 7–8 shows that Kayley thought stealing was normal?', ref:'lines 6–8',
+   text:'Kayley grinned. "Didn\'t buy it. Swiped it from Centre City Books. It\'s easy — everybody does it. Anyway, shop prices are a rip-off!"',
+   ans:['everybody','does','it'], h:'If you think something is normal, you might say lots of people do it. Which words say that?'},
+  {q:'Which <b>word</b> in line 8 tells you that Kayley thought the shop prices were too high?', ref:'lines 6–8',
+   text:'Kayley grinned. "Didn\'t buy it. Swiped it from Centre City Books. It\'s easy — everybody does it. Anyway, shop prices are a rip-off!"',
+   ans:['rip-off'], h:'Which word describes the prices? A hyphenated word counts as one word.'},
+  {q:'Which <b>3-word phrase</b> in line 22 shows that Jade felt guilty about lying?', ref:'lines 21–22',
+   text:'"Is that all?" "Yeah," said Jade. Her stomach felt heavy.',
+   ans:['stomach','felt','heavy'], h:'Guilt can make your body feel different. Which part of Jade\'s body is described?'},
+  {q:'Which <b>word</b> in line 29 shows that Jade was startled when the woman came in?', ref:'lines 27–30',
+   text:'She was nearly out. Just then, another woman in a shop uniform came in the door. Jade jumped. The woman gave her a funny look and walked past.',
+   ans:['jumped'], h:'What does your body do when something gives you a sudden fright?'},
+  {q:'Which <b>3-word phrase</b> in line 44 shows that Jade was frightened?', ref:'lines 42–44',
+   text:'The woman looked angry. "You should come with me. I\'m reporting all shoplifters to the police." The police! Jade felt cold all over.',
+   ans:['cold','all','over'], h:'Fear can make your body feel a certain temperature. Which words describe that?'},
+  {q:'Which <b>word</b> in line 88 shows that Mrs Hall was still not happy with Jade?', ref:'lines 87–88',
+   text:'"I\'m sorry," Jade told her. "I won\'t do it again." Mrs Hall still looked angry, but she gave Jade a nod.',
+   ans:['angry'], h:'How did Mrs Hall still look?'},
+  {q:'Which <b>word</b> in line 103 shows that Mrs Hall was starting to forgive Jade?', ref:'lines 101–103',
+   text:'"I want — I want to apologise properly," Jade said. "And I want to give you this letter." Mrs Hall read the letter. She nodded — it was a friendlier nod than the last time.',
+   ans:['friendlier'], h:'How was this nod different from the last one?'},
+  {q:'Which <b>word</b> in line 106 shows that vacuuming the bookshop was not easy for Jade?', ref:'lines 106–107',
+   text:'It was hard getting up early on Monday to go down and vacuum the bookshop, but Jade felt better afterwards.',
+   ans:['hard'], h:'Which word describes what getting up early was like?'},
+  {q:'Which <b>3-word phrase</b> in line 107 shows that Jade was glad she had made up for her mistake?', ref:'lines 106–107',
+   text:'It was hard getting up early on Monday to go down and vacuum the bookshop, but Jade felt better afterwards.',
+   ans:['felt','better','afterwards'], h:'How did Jade feel after the vacuuming?'},
+  {q:'Which <b>3-word phrase</b> in line 112 shows that Jade was very surprised?', ref:'lines 112–113',
+   text:'Jade\'s mouth fell open. Mrs Hall laughed. "Don\'t look so surprised. I trust you."',
+   ans:['mouth','fell','open'], h:'What does your face do when you hear something you never expected?'},
+  {q:'Which <b>word</b> in line 113 shows that Mrs Hall believed Jade would not steal again?', ref:'lines 112–113',
+   text:'Jade\'s mouth fell open. Mrs Hall laughed. "Don\'t look so surprised. I trust you."',
+   ans:['trust'], h:'If you believe someone will not let you down, you ___ them.'}
+];
+// split into tappable words; an em dash on its own is not a word
+const fwords = t => t.replace(/—/g,' — ').split(/\s+/).filter(w => w && w!=='—');
+const fnorm = w => w.toLowerCase().replace(/[’‘]/g,"'").replace(/^[^a-z]+|[^a-z]+$/g,'');
+
 /* 3. True or false? Then the line that proves it */
 const TF = [
   // r = the reason in the student's own words (gets the mark); lift = copying the direct speech (no mark); x = a wrong reason; q = the line in the story
@@ -402,8 +446,8 @@ const VOCAB = [
   {w:'a funny look', line:'The woman gave her a funny look and walked past.', ref:'lines 29–30', a:'looked at her as if something was not right', x:['made a joke to make her laugh','pulled a silly face at her'], h:'Is "funny" here about being amusing, or about something seeming strange?'}
 ];
 
-const MODES = {order:'Story order', clue:'Clue to character', tf:'True or false?', write:'Write the reason', vocab:'Words in context'};
-const N = {order:EVENTS.length, clue:6, tf:6, write:4, vocab:6};
+const MODES = {order:'Story order', clue:'Clue to character', find:'Which word tells you…?', tf:'True or false?', write:'Write the reason', vocab:'Words in context'};
+const N = {order:EVENTS.length, clue:6, find:6, tf:6, write:4, vocab:6};
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -452,14 +496,14 @@ function newRound(mode){
          pool:shuffle(EVENTS.map((_,i)=>i)), bad:[], phase:'order', sq:0, spick:null};
     return render();
   }
-  const bank = mode==='clue' ? CLUES : (mode==='tf' || mode==='write') ? TF : VOCAB;
+  const bank = mode==='clue' ? CLUES : mode==='find' ? FIND : (mode==='tf' || mode==='write') ? TF : VOCAB;
   const qs = mode==='vocab' ? shuffle(shuffle(VOCAB.filter(v => !v.trait)).slice(0,4).concat(shuffle(VOCAB.filter(v => v.trait)).slice(0,2))) : shuffle(bank).slice(0, N[mode]);
   S = {mode, qs, n:qs.length, i:0, score:0, results:[], done:false};
   startQ();
 }
 function startQ(){
   const q = S.qs[S.i];
-  Object.assign(S, {step:1, tries:0, picks:[], settled:false, tfPick:null, ePicks:[], wordPicks:[], clueDone:false, text:'', wr:null});
+  Object.assign(S, {step:1, tries:0, picks:[], settled:false, tfPick:null, ePicks:[], wordPicks:[], clueDone:false, text:'', wr:null, fsel:[], fwrong:null});
   if (S.mode==='clue' || S.mode==='vocab') S.opts = shuffle([q.a, ...q.x]);
   if (S.mode==='tf') S.eopts = shuffle([q.r, q.lift, ...q.x]);
   render();
@@ -492,7 +536,7 @@ function render(){
   if (ML.needsPick()) return renderName();
   renderStatus();
   if (S.done) return renderEnd();
-  ({order:renderOrder, clue:renderClue, tf:renderTF, write:renderWrite, vocab:renderVocab})[S.mode]();
+  ({order:renderOrder, clue:renderClue, find:renderFind, tf:renderTF, write:renderWrite, vocab:renderVocab})[S.mode]();
 }
 function renderName(){
   $('#qnum').textContent = ''; $('#score').textContent = ''; $('#dots').innerHTML = '';
@@ -597,6 +641,52 @@ function pickWord(k){
   const first = S.wordPicks.length===0;
   if (first) logFirst('Clue words', ok);
   if (ok || !first) S.clueDone = true; else S.wordPicks.push(k);
+}
+
+/* ---------- 2b. Which word / phrase tells you…? ---------- */
+function findAnswerIdx(q){
+  const ws = fwords(q.text).map(fnorm), n = q.ans.length;
+  for (let i=0; i+n<=ws.length; i++) if (q.ans.every((a,j) => ws[i+j]===a)) return Array.from({length:n},(_,j)=>i+j);
+  return [];
+}
+function renderFind(){
+  const q = S.qs[S.i], ws = fwords(q.text), n = q.ans.length, ansIdx = findAnswerIdx(q);
+  const kind = n===1 ? 'word' : `${n}-word phrase`;
+  let h = `<p class="prompt">${q.q} Tap ${n===1 ? 'the word' : `the <b>${n} words</b>, next to each other`}, then press Check.</p>
+    <div class="line" style="font-size:clamp(20px,4vw,24px)"><span class="ref">From Stop Thief, ${esc(q.ref)}</span>
+    <div class="words" role="group" aria-label="Words in the passage">${(() => { let k = -1; return q.text.replace(/—/g,' — ').split(/\s+/).filter(Boolean).map(w => {
+      if (w==='—') return '<span class="wdash" aria-hidden="true">—</span>';
+      k++;
+      let cls = '';
+      if (S.settled && ansIdx.includes(k)) cls = 'clue';
+      else if (S.fsel.includes(k)) cls = 'clue';
+      else if (S.fwrong && S.fwrong.includes(k)) cls = 'wrongpick';
+      return `<button type="button" class="wbtn ${cls}" data-fw="${k}" aria-pressed="${S.fsel.includes(k)}" ${S.settled?'disabled':''}>${esc(w)}</button>`; }).join(''); })()}</div></div>`;
+  if (!S.settled){
+    h += `<div class="actions"><button class="btn" type="button" data-act="fcheck" ${S.fsel.length===n?'':'disabled'}>Check</button>
+      <span class="tries-left">Chosen: ${S.fsel.length} of ${n} ${n===1?'word':'words'}</span></div>`;
+    if (S.fwrong) h += tryBox(S.fmsg, 1);
+  } else {
+    const r = S.results[S.i];
+    const answer = ansIdx.map(k => ws[k].replace(/^[^A-Za-z]+|[^A-Za-z]+$/g,'')).join(' ');
+    h += `<div class="fb ${r?'ok':'no'}"><span class="fb-head">${r==='first'?'Spot on!':r?'You found it!':'Here is the answer.'}</span>
+      <p>Answer: <b>"${esc(answer)}"</b></p>
+      <p class="tries-left">In the exam, copy the ${kind} exactly as it is in the passage, with the same spelling. ${n>1 ? 'Write all the words, no more and no fewer.' : 'Write only one word.'}</p></div>
+      <div class="actions">${nextBtn()}</div>`;
+  }
+  stage.innerHTML = h;
+}
+function checkFind(){
+  const q = S.qs[S.i], n = q.ans.length, ansIdx = findAnswerIdx(q);
+  const sel = S.fsel.slice().sort((a,b) => a-b);
+  const ok = sel.length===n && sel.every((k,j) => k===ansIdx[j]);
+  const first = S.fwrong===null;
+  if (first) logFirst('Word or phrase from the text', ok);
+  if (ok){ S.settled = true; S.results[S.i] = first ? 'first' : 'later'; S.score++; return; }
+  if (!first){ S.settled = true; S.results[S.i] = false; return; }
+  const together = sel.every((k,j) => j===0 || k===sel[j-1]+1);
+  S.fmsg = (n>1 && !together) ? `A phrase is ${n} words <b>next to each other</b>. ${esc(q.h)}` : esc(q.h);
+  S.fwrong = sel; S.fsel = [];
 }
 
 /* ---------- 3. True or false? ---------- */
@@ -723,13 +813,14 @@ function pickVocab(o){
 /* ---------- End ---------- */
 function renderEnd(){
   const st = starsFor(S.score, S.n);
-  const order = ['Story order','Story structure','Inference','Clue words','True or false','Evidence','Own-words reason','Words in context'];
+  const order = ['Story order','Story structure','Inference','Clue words','Word or phrase from the text','True or false','Evidence','Own-words reason','Words in context'];
   const sums = order.filter(k => RND[k]).map(k => `<div class="sum">${k}<b>${RND[k].filter(Boolean).length} / ${RND[k].length}</b>right first time</div>`).join('');
   const ks = Object.keys(MODES); const other = ks[(ks.indexOf(S.mode)+1) % ks.length];
   const reflect = {
     order:'Which clue words in the story (like "the next day" or "three days later") helped you put the events in order?',
     clue:'How do writers show a character\'s feelings without saying them? Give one example from Stop Thief.',
     tf:'Why can\'t you copy a character\'s exact words as your reason? How do you change them into your own words?',
+    find:'When a question asks for a 3-word phrase, how do you check you have copied exactly the right words?',
     write:'Look at one model answer. Which words did it change from the story, and why?',
     vocab:'Which word was hardest? What clues around the word helped you work out the meaning?'
   }[S.mode];
@@ -769,6 +860,11 @@ stage.addEventListener('click', e => {
     if (d.ev2!==undefined && !S.settled){ pickEvidence(S.eopts[+d.ev2]); return render(); }
   }
   if (S.mode==='vocab' && d.vo!==undefined && !S.settled){ pickVocab(S.opts[+d.vo]); return render(); }
+  if (S.mode==='find' && !S.settled){
+    const n = S.qs[S.i].ans.length;
+    if (d.fw!==undefined){ const k = +d.fw; S.fsel = S.fsel.includes(k) ? S.fsel.filter(x => x!==k) : (n===1 ? [k] : S.fsel.length < n ? S.fsel.concat(k) : S.fsel); return render(); }
+    if (act==='fcheck' && S.fsel.length===n){ checkFind(); return render(); }
+  }
   if (S.mode==='write'){
     const q = S.qs[S.i];
     if (d.wtf!==undefined && S.tfPick===null){ S.tfPick = d.wtf==='true'; logFirst('True or false', S.tfPick===q.a); S.step = 2; return render(); }
