@@ -335,15 +335,52 @@ const CLUES = [
 
 /* 3. True or false? Then the line that proves it */
 const TF = [
-  {s:'Constable Lander believed that Jade would steal again.', a:false, e:'"Mrs Hall and the policewoman who saw you believe you won\'t steal again. So, the police are giving you another chance."', x:['"Yes," he said. "I know young Kayley."','"Good tea, Jade."'], why:'The police were giving Jade another chance because they believed she would NOT steal again.'},
-  {s:'Mrs Hall was kind to Jade after Jade had learnt her lesson.', a:true, e:'On Wednesday, Mrs Hall gave her a smile. On Thursday, she gave Jade a cup of tea.', x:['"You shoplifters steal so much we have to keep our prices up."','"I\'m reporting all shoplifters to the police."'], why:'The smile and the cup of tea show Mrs Hall becoming kind once Jade had made amends.'},
-  {s:'Kayley wished that she had a job just like Jade\'s.', a:true, e:'"Wouldn\'t mind a job like yours," Kayley said.', x:['"Ask," Jade told her.','"I\'ve got half my stuff," Kayley said.'], why:'"Wouldn\'t mind a job like yours" means Kayley would like a job like Jade\'s.'},
-  {s:'Jade admitted taking the calculator as soon as Mrs Hall asked her.', a:false, e:'"What have you got in your jacket?" "Nothing!" Jade said.', x:['Jade chose her exercise books.','The phone call did not take long.'], why:'Jade first said "Nothing!". She only took the calculator out when told to show it.'},
-  {s:'Jade\'s father told her to apologise properly.', a:true, e:'"Apologise to them properly," said her dad.', x:['"Go and peel some potatoes for dinner."','"That\'s silly, Jade. Why did you take it?"'], why:'Her dad\'s exact words were "Apologise to them properly".'},
-  {s:'Mrs Hall let Jade wash the shop windows.', a:false, e:'"No, you can\'t wash our windows. But you can come in next week and vacuum our floors."', x:['"Thank you, Jade."','"I trust you."'], why:'Mrs Hall said no to the windows and asked Jade to vacuum the floors instead.'},
-  {s:'Jade had stolen from Centre City Books before.', a:false, e:'"No! I\'ve never taken anything before! Honest!"', x:['"Is that all?" "Yeah," said Jade.','Jade stared at a pile of puzzle books.'], why:'Jade says she has never taken anything before, and the police believe her.'},
-  {s:'Kayley paid for her calculator.', a:false, e:'"Didn\'t buy it. Swiped it from Centre City Books."', x:['"Cool calculator!" Jade said.','"Secondary school costs a lot!"'], why:'"Swiped" means she stole it. She did not buy it.'},
-  {s:'Jade\'s dad thought that "everyone does it" was a good reason.', a:false, e:'"That\'s silly, too. Only thieves do it."', x:['"Do you need a calculator for school?"','"Did you take the calculator, Jade?"'], why:'Her dad called the reason "silly" and said only thieves steal.'}
+  // r = the reason in the student's own words (gets the mark); lift = copying the direct speech (no mark); x = a wrong reason; q = the line in the story
+  {s:'Constable Lander believed that Jade would steal again.', a:false,
+   r:'Constable Lander said that Mrs Hall and the policewoman believed Jade would not steal again, so the police were giving her another chance.',
+   lift:'"Mrs Hall and the policewoman who saw you believe you won\'t steal again. So, the police are giving you another chance."',
+   x:['Constable Lander said that he knew Kayley, so he thought Jade would steal again too.'],
+   q:'"Mrs Hall and the policewoman who saw you believe you won\'t steal again. So, the police are giving you another chance." (lines 128–130)'},
+  {s:'Mrs Hall was kind to Jade after Jade had learnt her lesson.', a:true,
+   r:'After Jade apologised and worked hard, Mrs Hall smiled at her and gave her a cup of tea.',
+   lift:'"You shoplifters steal so much we have to keep our prices up."',
+   x:['Mrs Hall stayed angry with Jade and refused to let her work in the shop.'],
+   q:'On Wednesday, Mrs Hall gave her a smile. On Thursday, she gave Jade a cup of tea. (lines 107–108)'},
+  {s:'Kayley wished that she had a job just like Jade\'s.', a:true,
+   r:'Kayley told Jade that she would like to have a job like Jade\'s.',
+   lift:'"Wouldn\'t mind a job like yours," Kayley said.',
+   x:['Jade told Kayley to ask for a job, but Kayley said she did not want one.'],
+   q:'"Wouldn\'t mind a job like yours," Kayley said. (line 135)'},
+  {s:'Jade admitted taking the calculator as soon as Mrs Hall asked her.', a:false,
+   r:'When Mrs Hall asked what was in her jacket, Jade said she had nothing. She only took the calculator out when she was told to show it.',
+   lift:'"What have you got in your jacket?" "Nothing!" Jade said.',
+   x:['Jade told Mrs Hall straight away that she had taken the calculator.'],
+   q:'"What have you got in your jacket?" "Nothing!" Jade said. (lines 34–35)'},
+  {s:'Jade\'s father told her to apologise properly.', a:true,
+   r:'Jade\'s father told her to say sorry to the bookshop properly and offer to clean their windows.',
+   lift:'"Apologise to them properly," said her dad.',
+   x:['Jade\'s father told her to peel potatoes instead of saying sorry.'],
+   q:'"Apologise to them properly," said her dad. (line 97)'},
+  {s:'Mrs Hall let Jade wash the shop windows.', a:false,
+   r:'Mrs Hall said that Jade could not wash the windows, but she could vacuum the floors instead.',
+   lift:'"No, you can\'t wash our windows. But you can come in next week and vacuum our floors."',
+   x:['Mrs Hall asked Jade to wash the windows every morning before school.'],
+   q:'"No, you can\'t wash our windows. But you can come in next week and vacuum our floors." (lines 104–105)'},
+  {s:'Jade had stolen from Centre City Books before.', a:false,
+   r:'Jade told the policewoman that she had never taken anything from the shop before.',
+   lift:'"No! I\'ve never taken anything before! Honest!"',
+   x:['Jade said that she had taken things before but would stop now.'],
+   q:'"No! I\'ve never taken anything before! Honest!" (line 67)'},
+  {s:'Kayley paid for her calculator.', a:false,
+   r:'Kayley said that she had not bought the calculator. She had stolen it from Centre City Books.',
+   lift:'"Didn\'t buy it. Swiped it from Centre City Books."',
+   x:['Kayley said that the calculator was expensive, so she saved up to buy it.'],
+   q:'"Didn\'t buy it. Swiped it from Centre City Books." (line 7)'},
+  {s:'Jade\'s dad thought that "everyone does it" was a good reason.', a:false,
+   r:'Jade\'s dad said that her reason was silly, because only thieves steal.',
+   lift:'"That\'s silly, too. Only thieves do it."',
+   x:['Jade\'s dad agreed that everybody takes things from shops.'],
+   q:'"That\'s silly, too. Only thieves do it." (line 80)'}
 ];
 
 /* 4. Words in context */
@@ -421,7 +458,7 @@ function startQ(){
   const q = S.qs[S.i];
   Object.assign(S, {step:1, tries:0, picks:[], settled:false, tfPick:null, ePicks:[], wordPicks:[], clueDone:false});
   if (S.mode==='clue' || S.mode==='vocab') S.opts = shuffle([q.a, ...q.x]);
-  if (S.mode==='tf') S.eopts = shuffle([q.e, ...q.x]);
+  if (S.mode==='tf') S.eopts = shuffle([q.r, q.lift, ...q.x]);
   render();
 }
 function finish(){
@@ -562,7 +599,7 @@ function pickWord(k){
 /* ---------- 3. True or false? ---------- */
 function renderTF(){
   const q = S.qs[S.i];
-  let h = `<p class="prompt">${S.step===1 ? 'Is the statement <b>true</b> or <b>false</b>?' : 'Which line from the story <b>proves</b> your answer? In the exam, you need the evidence too.'}</p>
+  let h = `<p class="prompt">${S.step===1 ? 'Is the statement <b>true</b> or <b>false</b>?' : 'Which <b>reason</b> would get the mark? Remember: you <b>cannot copy</b> what a character said. Put it in your own words.'}</p>
     <p class="line"><span class="ref">Statement</span>${esc(q.s)}</p>
     <div class="tf">${[true,false].map(v => {
       let cls = '';
@@ -571,14 +608,21 @@ function renderTF(){
   if (S.tfPick!==null){
     h += S.tfPick===q.a ? `<div class="fb ok"><span class="fb-head">Correct! It is ${q.a?'true':'false'}.</span></div>`
                         : `<div class="fb no"><span class="fb-head">Not quite. It is ${q.a?'true':'false'}.</span></div>`;
-    h += `<p class="qtext">Which line proves it?</p><div class="opts">${S.eopts.map((e,k) => {
+    h += `<p class="qtext">Which reason gets the mark?</p><div class="opts">${S.eopts.map((e,k) => {
       let cls = '';
-      if (S.settled && e===q.e) cls='right'; else if (S.ePicks.includes(e)) cls='wrongpick';
-      return `<button type="button" class="opt quote ${cls}" data-ev2="${k}" ${S.settled||S.ePicks.includes(e)?'disabled':''}>${esc(e)}</button>`; }).join('')}</div>`;
-    if (!S.settled && S.ePicks.length) h += tryBox('Does that line talk about what the statement is about? Look for the line that matches it most closely.', 1);
+      if (S.settled && e===q.r) cls='right'; else if (S.ePicks.includes(e)) cls='wrongpick';
+      return `<button type="button" class="opt ${cls}" data-ev2="${k}" ${S.settled||S.ePicks.includes(e)?'disabled':''}>${esc(e)}</button>`; }).join('')}</div>`;
+    const last = S.ePicks[S.ePicks.length-1];
+    const why = last===q.lift
+      ? 'That is copied straight from what a character said. In the exam, a lifted quotation gets no mark. Which reason tells the same thing in your own words?'
+      : 'Does that reason match what really happens in the story? Look for the one that is true to the story and written in your own words.';
+    if (!S.settled && S.ePicks.length) h += tryBox(why, 1);
     if (S.settled){
       const r = S.results[S.i];
-      h += `<div class="fb ${r?'ok':'no'}"><span class="fb-head">${r==='first'?'Answer and evidence: full marks!':r?'Good, you found the evidence.':'Here is the evidence.'}</span><p>${esc(q.why)}</p></div>
+      h += `<div class="fb ${r?'ok':'no'}"><span class="fb-head">${r==='first'?'Answer and reason: full marks!':r?'Good, that reason gets the mark.':'Here is the reason that gets the mark.'}</span>
+        ${last===q.lift && !r ? '<p>Copying the exact words does not get the mark. Change them into your own words, like reported speech.</p>' : ''}
+        <p><b>In the story:</b> <span class="quote">${esc(q.q)}</span></p>
+        <p><b>In your own words:</b> ${esc(q.r)}</p></div>
         <div class="actions">${nextBtn()}</div>`;
     }
   }
@@ -590,14 +634,15 @@ function pickTF(v){
 }
 function pickEvidence(e){
   const q = S.qs[S.i];
-  const ok = e===q.e;
+  const ok = e===q.r;
   const first = S.ePicks.length===0;
   if (first) logFirst('Evidence', ok);
+  if (!ok) S.ePicks.push(e);
   if (ok){
     S.settled = true;
     // a point only when both the answer and the evidence are right (as in the exam)
     if (S.tfPick===q.a){ S.results[S.i] = first ? 'first' : 'later'; S.score++; } else S.results[S.i] = false;
-  } else { S.ePicks.push(e); if (!first){ S.settled = true; S.results[S.i] = false; } }
+  } else if (!first){ S.settled = true; S.results[S.i] = false; }
 }
 
 /* ---------- 4. Words in context ---------- */
@@ -635,7 +680,7 @@ function renderEnd(){
   const reflect = {
     order:'Which clue words in the story (like "the next day" or "three days later") helped you put the events in order?',
     clue:'How do writers show a character\'s feelings without saying them? Give one example from Stop Thief.',
-    tf:'Why is it important to give evidence from the story, not just "true" or "false"?',
+    tf:'Why can\'t you copy a character\'s exact words as your reason? How do you change them into your own words?',
     vocab:'Which word was hardest? What clues around the word helped you work out the meaning?'
   }[S.mode];
   stage.innerHTML = `<div class="end">
