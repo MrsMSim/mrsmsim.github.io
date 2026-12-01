@@ -172,6 +172,9 @@ h1 .c-a{color:var(--brand)} h1 .c-b{color:var(--ink)}
 .ev.lock .n{background:var(--brand);color:#fff}
 .ev.bad{border-color:var(--bad);background:var(--bad-soft)}
 .pslabel{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--brand-dark);display:block}
+.wbox{font:inherit;font-size:20px;width:100%;box-sizing:border-box;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);resize:vertical;line-height:1.5}
+.wbox:focus{outline:3px solid var(--kw);outline-offset:1px;border-color:var(--ink)}
+.wbox[readonly]{background:var(--leaf)}
 @media (max-width:640px){ .order{grid-template-columns:1fr} }
 </style>
 </head>
@@ -336,47 +339,47 @@ const CLUES = [
 /* 3. True or false? Then the line that proves it */
 const TF = [
   // r = the reason in the student's own words (gets the mark); lift = copying the direct speech (no mark); x = a wrong reason; q = the line in the story
-  {s:'Constable Lander believed that Jade would steal again.', a:false,
-   r:'Constable Lander said that Mrs Hall and the policewoman believed Jade would not steal again, so the police were giving her another chance.',
+  {k:[['not steal','wouldn\'t steal','would not steal','won\'t steal','never steal','not going to steal','not do it again','stop stealing','not take'],['chance']], need:1, mh:'What did Mrs Hall and the policewoman believe? What were the police giving Jade?', s:'Constable Lander believed that Jade would steal again.', a:false,
+   r:'Constable Lander said that Mrs Hall and the policewoman believed Jade would not steal again. That was why the police were letting her off with a second chance.',
    lift:'"Mrs Hall and the policewoman who saw you believe you won\'t steal again. So, the police are giving you another chance."',
    x:['Constable Lander said that he knew Kayley, so he thought Jade would steal again too.'],
    q:'"Mrs Hall and the policewoman who saw you believe you won\'t steal again. So, the police are giving you another chance." (lines 128–130)'},
-  {s:'Mrs Hall was kind to Jade after Jade had learnt her lesson.', a:true,
+  {k:[['smile'],['tea'],['job','pay','paid','trust']], need:1, mh:'What two things did Mrs Hall give Jade on Wednesday and Thursday?', s:'Mrs Hall was kind to Jade after Jade had learnt her lesson.', a:true,
    r:'After Jade apologised and worked hard, Mrs Hall smiled at her and gave her a cup of tea.',
    lift:'"You shoplifters steal so much we have to keep our prices up."',
    x:['Mrs Hall stayed angry with Jade and refused to let her work in the shop.'],
    q:'On Wednesday, Mrs Hall gave her a smile. On Thursday, she gave Jade a cup of tea. (lines 107–108)'},
-  {s:'Kayley wished that she had a job just like Jade\'s.', a:true,
+  {k:[['job'],['like','want','wish','wouldn\'t mind','would not mind','hope','envious','jealous']], need:2, mh:'What did Kayley say about Jade\'s job?', s:'Kayley wished that she had a job just like Jade\'s.', a:true,
    r:'Kayley told Jade that she would like to have a job like Jade\'s.',
    lift:'"Wouldn\'t mind a job like yours," Kayley said.',
    x:['Jade told Kayley to ask for a job, but Kayley said she did not want one.'],
    q:'"Wouldn\'t mind a job like yours," Kayley said. (line 135)'},
-  {s:'Jade admitted taking the calculator as soon as Mrs Hall asked her.', a:false,
+  {k:[['nothing','denied','lied','did not admit','didn\'t admit','not have anything','had not taken','hadn\'t taken','did not have','didn\'t have']], need:1, mh:'What did Jade say when Mrs Hall first asked what was in her jacket?', s:'Jade admitted taking the calculator as soon as Mrs Hall asked her.', a:false,
    r:'When Mrs Hall asked what was in her jacket, Jade said she had nothing. She only took the calculator out when she was told to show it.',
    lift:'"What have you got in your jacket?" "Nothing!" Jade said.',
    x:['Jade told Mrs Hall straight away that she had taken the calculator.'],
    q:'"What have you got in your jacket?" "Nothing!" Jade said. (lines 34–35)'},
-  {s:'Jade\'s father told her to apologise properly.', a:true,
+  {k:[['apologise','apologize','sorry']], need:1, mh:'What did Jade\'s father tell her to do at the bookshop?', s:'Jade\'s father told her to apologise properly.', a:true,
    r:'Jade\'s father told her to say sorry to the bookshop properly and offer to clean their windows.',
    lift:'"Apologise to them properly," said her dad.',
    x:['Jade\'s father told her to peel potatoes instead of saying sorry.'],
    q:'"Apologise to them properly," said her dad. (line 97)'},
-  {s:'Mrs Hall let Jade wash the shop windows.', a:false,
+  {k:[['vacuum','floor']], need:1, mh:'What did Mrs Hall let Jade do instead of washing the windows?', s:'Mrs Hall let Jade wash the shop windows.', a:false,
    r:'Mrs Hall said that Jade could not wash the windows, but she could vacuum the floors instead.',
    lift:'"No, you can\'t wash our windows. But you can come in next week and vacuum our floors."',
    x:['Mrs Hall asked Jade to wash the windows every morning before school.'],
    q:'"No, you can\'t wash our windows. But you can come in next week and vacuum our floors." (lines 104–105)'},
-  {s:'Jade had stolen from Centre City Books before.', a:false,
+  {k:[['never','not taken','had not taken','hadn\'t taken','first time','not stolen','hadn\'t stolen','had not stolen']], need:1, mh:'What did Jade tell the policewoman about taking things before?', s:'Jade had stolen from Centre City Books before.', a:false,
    r:'Jade told the policewoman that she had never taken anything from the shop before.',
    lift:'"No! I\'ve never taken anything before! Honest!"',
    x:['Jade said that she had taken things before but would stop now.'],
    q:'"No! I\'ve never taken anything before! Honest!" (line 67)'},
-  {s:'Kayley paid for her calculator.', a:false,
+  {k:[['swiped','stole','stolen','did not buy','didn\'t buy','not buy','not pay','didn\'t pay','without paying','not paid','free']], need:1, mh:'How did Kayley get the calculator? Did she buy it?', s:'Kayley paid for her calculator.', a:false,
    r:'Kayley said that she had not bought the calculator. She had stolen it from Centre City Books.',
    lift:'"Didn\'t buy it. Swiped it from Centre City Books."',
    x:['Kayley said that the calculator was expensive, so she saved up to buy it.'],
    q:'"Didn\'t buy it. Swiped it from Centre City Books." (line 7)'},
-  {s:'Jade\'s dad thought that "everyone does it" was a good reason.', a:false,
+  {k:[['silly','foolish','not a good reason','thieves','wrong']], need:1, mh:'What word did Jade\'s dad use about her reason? Who did he say steals?', s:'Jade\'s dad thought that "everyone does it" was a good reason.', a:false,
    r:'Jade\'s dad said that her reason was silly, because only thieves steal.',
    lift:'"That\'s silly, too. Only thieves do it."',
    x:['Jade\'s dad agreed that everybody takes things from shops.'],
@@ -399,8 +402,8 @@ const VOCAB = [
   {w:'a funny look', line:'The woman gave her a funny look and walked past.', ref:'lines 29–30', a:'looked at her as if something was not right', x:['made a joke to make her laugh','pulled a silly face at her'], h:'Is "funny" here about being amusing, or about something seeming strange?'}
 ];
 
-const MODES = {order:'Story order', clue:'Clue to character', tf:'True or false?', vocab:'Words in context'};
-const N = {order:EVENTS.length, clue:6, tf:6, vocab:6};
+const MODES = {order:'Story order', clue:'Clue to character', tf:'True or false?', write:'Write the reason', vocab:'Words in context'};
+const N = {order:EVENTS.length, clue:6, tf:6, write:4, vocab:6};
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -449,14 +452,14 @@ function newRound(mode){
          pool:shuffle(EVENTS.map((_,i)=>i)), bad:[], phase:'order', sq:0, spick:null};
     return render();
   }
-  const bank = mode==='clue' ? CLUES : mode==='tf' ? TF : VOCAB;
+  const bank = mode==='clue' ? CLUES : (mode==='tf' || mode==='write') ? TF : VOCAB;
   const qs = mode==='vocab' ? shuffle(shuffle(VOCAB.filter(v => !v.trait)).slice(0,4).concat(shuffle(VOCAB.filter(v => v.trait)).slice(0,2))) : shuffle(bank).slice(0, N[mode]);
   S = {mode, qs, n:qs.length, i:0, score:0, results:[], done:false};
   startQ();
 }
 function startQ(){
   const q = S.qs[S.i];
-  Object.assign(S, {step:1, tries:0, picks:[], settled:false, tfPick:null, ePicks:[], wordPicks:[], clueDone:false});
+  Object.assign(S, {step:1, tries:0, picks:[], settled:false, tfPick:null, ePicks:[], wordPicks:[], clueDone:false, text:'', wr:null});
   if (S.mode==='clue' || S.mode==='vocab') S.opts = shuffle([q.a, ...q.x]);
   if (S.mode==='tf') S.eopts = shuffle([q.r, q.lift, ...q.x]);
   render();
@@ -489,7 +492,7 @@ function render(){
   if (ML.needsPick()) return renderName();
   renderStatus();
   if (S.done) return renderEnd();
-  ({order:renderOrder, clue:renderClue, tf:renderTF, vocab:renderVocab})[S.mode]();
+  ({order:renderOrder, clue:renderClue, tf:renderTF, write:renderWrite, vocab:renderVocab})[S.mode]();
 }
 function renderName(){
   $('#qnum').textContent = ''; $('#score').textContent = ''; $('#dots').innerHTML = '';
@@ -645,6 +648,52 @@ function pickEvidence(e){
   } else if (!first){ S.settled = true; S.results[S.i] = false; }
 }
 
+/* ---------- 3b. Write the reason (own words) ---------- */
+const wnorm = t => ' ' + t.toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ').trim() + ' ';
+// names don't count as copying: "Mrs Hall" and "Centre City Books" are fine to repeat
+const NAMES = ['centre city books','constable lander','the policewoman','mrs hall','jade','kayley','ruth'];
+const unname = t => NAMES.reduce((x, nm) => x.split(' ' + nm + ' ').join(' x '), t);
+function checkReason(q, text){
+  const t = text.trim(), n = wnorm(t), out = [];
+  if (t.split(/\s+/).length < 5) out.push({ok:false, m:'Write a full sentence to explain your answer.'});
+  out.push(/["“”]/.test(t) ? {ok:false, m:'Take out the speech marks. Tell it in your own words.'} : {ok:true, m:'No speech marks.'});
+  const pron = n.match(/ (i|i'm|i've|i'll|my|me|mine|you|your|yours|you're|you've|we|our|ours|us) /);
+  out.push(pron ? {ok:false, m:`Who is "${pron[1]}"? Change it to the character's name, or he / she.`} : {ok:true, m:'Uses he / she or names, not "I" or "you".'});
+  const src = unname(unname(wnorm(q.q.replace(/\(lines? [^)]*\)/,'')))).trim().split(' '), nn = unname(unname(n));
+  let lifted = null;
+  for (let i=0; i+5<=src.length; i++){ const g = ' ' + src.slice(i,i+5).join(' ') + ' '; if (src.slice(i,i+5).filter(w => w==='x').length < 2 && nn.includes(g)){ lifted = g.trim(); break; } }
+  out.push(lifted ? {ok:false, m:`"${lifted}…" is copied from the story. Can you say it a different way?`} : {ok:true, m:'Not lifted from the story.'});
+  const hit = q.k.filter(g => g.some(w => n.includes(' ' + w))).length;
+  out.push(hit >= q.need ? {ok:true, m:'Has the key idea.'} : {ok:false, m:q.mh});
+  return {ok: out.every(x => x.ok), items: out};
+}
+function renderWrite(){
+  const q = S.qs[S.i];
+  let h = `<p class="prompt">${S.step===1 ? 'Is the statement <b>true</b> or <b>false</b>?' : 'Now write your <b>reason</b> in your own words. Do not copy what the character said.'}</p>
+    <p class="line"><span class="ref">Statement</span>${esc(q.s)}</p>
+    <div class="tf">${[true,false].map(v => {
+      let cls = '';
+      if (S.tfPick!==null){ if (v===q.a) cls='right'; else if (v===S.tfPick) cls='wrongpick'; }
+      return `<button type="button" class="opt ${cls}" data-wtf="${v}" ${S.tfPick!==null?'disabled':''}>${v?'True':'False'}</button>`; }).join('')}</div>`;
+  if (S.tfPick!==null){
+    h += S.tfPick===q.a ? `<div class="fb ok"><span class="fb-head">Correct! It is ${q.a?'true':'false'}.</span></div>`
+                        : `<div class="fb no"><span class="fb-head">Not quite. It is ${q.a?'true':'false'}.</span><p>Now explain why it is ${q.a?'true':'false'}.</p></div>`;
+    h += `<p class="line"><span class="ref">In the story</span><span class="quote">${esc(q.q)}</span></p>
+      <label class="qtext" for="wr">Reason: it is ${q.a?'true':'false'} because…</label>
+      <textarea id="wr" class="wbox" rows="3" ${S.wr?'readonly':''} placeholder="Write it in your own words. Start with a name, e.g. Mrs Hall said that…">${esc(S.text)}</textarea>`;
+    if (!S.wr){
+      h += `<div class="actions"><button class="btn" type="button" data-act="wcheck">Check my reason</button></div>`;
+    } else {
+      h += `<div class="fb ${S.wr.ok?'ok':'try'}"><span class="fb-head">${S.wr.ok?'That reason would get the mark!':'Nearly there. Look at what to fix:'}</span>
+          ${S.wr.items.map(x => `<p>${x.ok?'✅':'🔎'} ${esc(x.m)}</p>`).join('')}</div>
+        <div class="fb ok"><span class="fb-head">Model answer</span><p>It is ${q.a?'true':'false'}. ${esc(q.r)}</p>
+          <p class="tries-left">Compare it with yours. Which words did the model answer change from the story?</p></div>
+        <div class="actions">${S.wr.ok ? '' : '<button class="btn ghost" type="button" data-act="wretry">Improve my reason</button>'}${nextBtn()}</div>`;
+    }
+  }
+  stage.innerHTML = h;
+}
+
 /* ---------- 4. Words in context ---------- */
 function renderVocab(){
   const q = S.qs[S.i];
@@ -674,13 +723,14 @@ function pickVocab(o){
 /* ---------- End ---------- */
 function renderEnd(){
   const st = starsFor(S.score, S.n);
-  const order = ['Story order','Story structure','Inference','Clue words','True or false','Evidence','Words in context'];
+  const order = ['Story order','Story structure','Inference','Clue words','True or false','Evidence','Own-words reason','Words in context'];
   const sums = order.filter(k => RND[k]).map(k => `<div class="sum">${k}<b>${RND[k].filter(Boolean).length} / ${RND[k].length}</b>right first time</div>`).join('');
   const ks = Object.keys(MODES); const other = ks[(ks.indexOf(S.mode)+1) % ks.length];
   const reflect = {
     order:'Which clue words in the story (like "the next day" or "three days later") helped you put the events in order?',
     clue:'How do writers show a character\'s feelings without saying them? Give one example from Stop Thief.',
     tf:'Why can\'t you copy a character\'s exact words as your reason? How do you change them into your own words?',
+    write:'Look at one model answer. Which words did it change from the story, and why?',
     vocab:'Which word was hardest? What clues around the word helped you work out the meaning?'
   }[S.mode];
   stage.innerHTML = `<div class="end">
@@ -693,6 +743,7 @@ function renderEnd(){
 }
 
 /* ---------- events ---------- */
+stage.addEventListener('input', e => { if (e.target.id==='wr') S.text = e.target.value; });
 stage.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   const act = t.dataset.act, d = t.dataset;
@@ -718,6 +769,23 @@ stage.addEventListener('click', e => {
     if (d.ev2!==undefined && !S.settled){ pickEvidence(S.eopts[+d.ev2]); return render(); }
   }
   if (S.mode==='vocab' && d.vo!==undefined && !S.settled){ pickVocab(S.opts[+d.vo]); return render(); }
+  if (S.mode==='write'){
+    const q = S.qs[S.i];
+    if (d.wtf!==undefined && S.tfPick===null){ S.tfPick = d.wtf==='true'; logFirst('True or false', S.tfPick===q.a); S.step = 2; return render(); }
+    if (act==='wcheck'){
+      const el = document.getElementById('wr'); S.text = el ? el.value : S.text;
+      if (S.text.trim().length < 3){ if (el) el.focus(); return; }
+      S.wr = checkReason(q, S.text);
+      if (S.results[S.i]===undefined){
+        logFirst('Own-words reason', S.wr.ok);
+        // a point for the right answer AND a reason that passes, as in the exam
+        S.results[S.i] = (S.wr.ok && S.tfPick===q.a) ? 'first' : false;
+        if (S.results[S.i]) S.score++;
+      } else if (S.wr.ok && S.tfPick===q.a && S.results[S.i]===false){ S.results[S.i] = 'later'; S.score++; }
+      return render();
+    }
+    if (act==='wretry'){ S.wr = null; render(); const el = document.getElementById('wr'); if (el){ el.focus(); el.setSelectionRange(el.value.length, el.value.length); } return; }
+  }
 });
 
 $('#tabs').innerHTML = Object.entries(MODES).map(([m,l]) => `<button class="tab" role="tab" data-mode="${m}" aria-selected="false">${l}</button>`).join('');
