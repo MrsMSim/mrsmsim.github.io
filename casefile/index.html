@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stop Thief: Case File</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+
+/* Same classroom look as Mrs Sim's other tools, in green.
+   Three colours for the three marks: green = hyphen (joins), blue = dash (adds or explains), purple = ellipsis (pauses). */
+:root{
+  --leaf:#EAF5EC; --card:#FFFFFF; --ink:#18301F; --muted:#4E6455; --line:#C4DCC9;
+  --brand:#1F7A45; --brand-dark:#155C33;
+  --hy:#1F7A45; --hy-soft:#DDF1E3;
+  --da:#1F5FAE; --da-soft:#DDE8F8;
+  --el:#7B3FB0; --el-soft:#EEE2F8;
+  --kw:#F4B11C; --kw-soft:#FFF3CF; --amber-line:#E2A31A;
+  --bad:#C23F2E; --bad-soft:#FBE2DD;
+  --display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;
+  --body:"Lexend","Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --emoji:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{background:var(--leaf);color:var(--ink);margin:0}
+body{font-family:var(--body);font-size:18px;line-height:1.5;padding:max(20px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(28px,5.6vw,42px);line-height:1.05;margin:0;text-wrap:balance}
+h1 .c-da{color:var(--da)} h1 .c-hy{color:var(--hy)} h1 .c-el{color:var(--el)}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;background:var(--card);padding:5px;border-radius:999px;border:2px solid var(--line)}
+.tab{font:inherit;font-size:15px;font-weight:500;border:0;background:transparent;color:var(--muted);padding:8px 16px;border-radius:999px;cursor:pointer}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{background:var(--brand);color:#fff}
+button:focus-visible{outline:3px solid var(--kw);outline-offset:3px}
+
+.whobar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 16px;font-size:16px}
+.whobar b{color:var(--brand-dark)}
+.linkbtn{font:inherit;font-size:15px;background:none;border:0;color:var(--brand-dark);text-decoration:underline;cursor:pointer;padding:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:14px;border:2px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--muted);background:var(--leaf)}
+.chip b{color:var(--ink)}
+
+.status{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:15px;color:var(--muted)}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--card);border:2px solid var(--line)}
+.dot.now{border-color:var(--ink)}
+.dot.ok{background:var(--brand);border-color:var(--brand)}
+.dot.later{background:var(--amber-line);border-color:var(--amber-line)}
+.dot.no{background:var(--bad);border-color:var(--bad)}
+.score{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+
+.stage{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:24px clamp(16px,4vw,32px) 28px;display:flex;flex-direction:column;gap:20px}
+.prompt{margin:0;color:var(--ink);font-size:clamp(18px,3.6vw,21px);font-weight:500;line-height:1.45;background:var(--kw-soft);border:2px solid var(--amber-line);border-left-width:8px;border-radius:14px;padding:10px 16px}
+.prompt::before{content:"👉";font-family:var(--emoji);margin-right:10px}
+.src{font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 -10px}
+.sentence{margin:0;font-size:clamp(22px,4.6vw,30px);font-weight:500;line-height:1.6;text-wrap:pretty}
+.gap{display:inline-flex;align-items:center;justify-content:center;min-width:1.6em;height:1.25em;vertical-align:-0.15em;border:3px dashed var(--muted);border-radius:8px;color:var(--muted);font-weight:700;padding:0 .2em}
+.gap.filled{border-style:solid;font-family:var(--display);font-size:1.15em;line-height:1}
+.gap.hyphen{border-color:var(--hy);color:var(--hy);background:var(--hy-soft)}
+.gap.dash{border-color:var(--da);color:var(--da);background:var(--da-soft)}
+.gap.ellipsis{border-color:var(--el);color:var(--el);background:var(--el-soft)}
+.gap.wrong{border-color:var(--bad);color:var(--bad);background:var(--bad-soft)}
+.mk{font-family:var(--display);font-weight:800;font-size:1.15em;padding:0 .12em;border-radius:6px}
+.mk.spot{background:var(--kw);color:var(--ink);outline:3px solid var(--amber-line)}
+.mk.hyphen{color:var(--hy)} .mk.dash{color:var(--da)} .mk.ellipsis{color:var(--el)}
+
+.marks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.markbtn{font:inherit;border:3px solid var(--line);background:var(--card);border-radius:18px;padding:12px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink);min-height:96px}
+.markbtn .sym{font-family:var(--display);font-weight:800;font-size:44px;line-height:1}
+.markbtn .nm{font-size:16px;font-weight:700}
+.markbtn.hyphen .sym{color:var(--hy)} .markbtn.dash .sym{color:var(--da)} .markbtn.ellipsis .sym{color:var(--el)}
+.markbtn:hover{border-color:var(--ink)}
+.markbtn[aria-pressed="true"].hyphen{border-color:var(--hy);background:var(--hy-soft)}
+.markbtn[aria-pressed="true"].dash{border-color:var(--da);background:var(--da-soft)}
+.markbtn[aria-pressed="true"].ellipsis{border-color:var(--el);background:var(--el-soft)}
+.markbtn:disabled{cursor:default;opacity:.55}
+.markbtn.used{opacity:.4;text-decoration:line-through}
+
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{font:inherit;font-size:19px;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:12px 16px;cursor:pointer;color:var(--ink)}
+.opt:hover{border-color:var(--ink)}
+.opt.right{border-color:var(--brand);background:var(--hy-soft);font-weight:700}
+.opt.wrongpick{border-color:var(--bad);background:var(--bad-soft)}
+.opt:disabled{cursor:default}
+
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{font:inherit;font-size:18px;font-weight:700;border:0;background:var(--brand);color:#fff;border-radius:999px;padding:12px 26px;cursor:pointer;min-height:48px}
+.btn:hover{background:var(--brand-dark)}
+.btn:disabled{background:#9DB5A5;cursor:default}
+.btn.ghost{background:var(--card);color:var(--brand-dark);border:2px solid var(--brand)}
+.speak{font:inherit;font-size:15px;font-weight:500;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer;min-height:44px}
+.speak:hover{border-color:var(--ink)}
+
+.fb{border-radius:14px;padding:12px 16px;display:flex;flex-direction:column;gap:6px}
+.fb p{margin:0}
+.fb-head{font-family:var(--display);font-weight:800;font-size:22px;line-height:1.2}
+.fb.ok{background:var(--hy-soft);border:2px solid var(--brand)} .fb.ok .fb-head{color:var(--brand-dark)}
+.fb.try{background:var(--kw-soft);border:2px solid var(--amber-line)} .fb.try .fb-head{color:#7A4E00}
+.fb.no{background:var(--bad-soft);border:2px solid var(--bad)} .fb.no .fb-head{color:var(--bad)}
+.tries-left{font-size:15px;color:var(--muted)}
+.whyq{font-family:var(--display);font-weight:800;font-size:24px;margin:0}
+
+.learn h2{font-family:var(--display);font-weight:800;font-size:clamp(26px,5vw,34px);line-height:1.1;margin:0}
+.learn{display:flex;flex-direction:column;gap:14px}
+.learn p{margin:0;font-size:20px}
+.bigsym{font-family:var(--display);font-weight:800;font-size:72px;line-height:1}
+.ex{font-size:clamp(19px,4vw,24px);font-weight:500;line-height:1.7;background:var(--leaf);border-radius:14px;padding:10px 16px}
+.ex.good{background:var(--hy-soft);border:2px solid var(--brand)}
+.ex.bad{background:var(--bad-soft);border:2px solid var(--bad)}
+.ex .tag{display:block;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);line-height:1.4}
+
+.end{display:flex;flex-direction:column;gap:16px;align-items:flex-start}
+.stars{font-size:44px;color:var(--kw);letter-spacing:4px}
+.sumgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;width:100%}
+.sum{border:2px solid var(--line);border-radius:14px;padding:10px 14px}
+.sum b{display:block;font-size:26px;font-family:var(--display)}
+
+.rules-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rules-head h2{font-family:var(--display);font-size:24px;margin:0}
+.toggle{font:inherit;font-size:15px;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;cursor:pointer}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rule{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 14px;font-size:16px}
+.rule .s{font-family:var(--display);font-weight:800;font-size:32px;line-height:1;margin-right:6px}
+.rule.hyphen{border-color:var(--hy)} .rule.hyphen .s{color:var(--hy)}
+.rule.dash{border-color:var(--da)} .rule.dash .s{color:var(--da)}
+.rule.ellipsis{border-color:var(--el)} .rule.ellipsis .s{color:var(--el)}
+.passage{font-size:clamp(18px,3.6vw,21px);line-height:2.1}
+.passage p{margin:0 0 10px;text-indent:2em}
+.pgap{font:inherit;display:inline-flex;align-items:center;gap:4px;min-width:66px;height:38px;vertical-align:middle;border:3px dashed var(--muted);border-radius:999px;background:var(--card);color:var(--ink);padding:0 10px;cursor:pointer;text-indent:0}
+.pgap .gn{font-size:13px;font-weight:700;color:var(--muted)}
+.pgap .gs{font-family:var(--display);font-weight:800;font-size:24px;line-height:1}
+.pgap.active{border-style:solid;border-color:var(--kw);background:var(--kw-soft);outline:3px solid var(--amber-line)}
+.pgap.filled{border-style:solid}
+.pgap.hyphen .gs{color:var(--hy)} .pgap.dash .gs{color:var(--da)} .pgap.ellipsis .gs{color:var(--el)}
+.pgap.okg{border-color:var(--brand);background:var(--hy-soft);cursor:default}
+.pgap.revealed{border-color:var(--bad);background:var(--bad-soft);cursor:default}
+.pgap.wrongg{border-color:var(--bad);border-style:dashed}
+.namebox{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+
+@media (max-width:640px){
+  .rules{grid-template-columns:1fr}
+  .markbtn .sym{font-size:36px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Case File extras */
+h1 .c-a{color:var(--brand)} h1 .c-b{color:var(--ink)}
+.line{margin:0;font-size:clamp(21px,4.4vw,28px);font-weight:500;line-height:1.55;background:var(--leaf);border-left:8px solid var(--brand);border-radius:14px;padding:12px 18px}
+.line .ref{display:block;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.qtext{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(22px,4.4vw,26px);line-height:1.25}
+.words{display:flex;flex-wrap:wrap;gap:6px}
+.wbtn{font:inherit;font-size:clamp(19px,4vw,24px);border:2px solid var(--line);background:var(--card);border-radius:10px;padding:4px 10px;cursor:pointer;color:var(--ink)}
+.wbtn:hover{border-color:var(--ink)}
+.wbtn.clue{background:var(--kw);border-color:var(--amber-line);font-weight:700}
+.wbtn.wrongpick{background:var(--bad-soft);border-color:var(--bad)}
+.wbtn:disabled{cursor:default}
+.hl{background:var(--kw);border-radius:6px;padding:0 .2em;font-weight:700}
+.tf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tf .opt{text-align:center;font-family:var(--display);font-weight:800;font-size:26px}
+.quote{font-style:italic}
+.order{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.col h3{margin:0 0 8px;font-size:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ev{font:inherit;font-size:17px;text-align:left;width:100%;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;cursor:pointer;color:var(--ink);margin-bottom:8px;min-height:48px;display:flex;gap:10px;align-items:flex-start}
+.ev:hover{border-color:var(--ink)}
+.ev .n{flex:none;font-family:var(--display);font-weight:800;font-size:20px;width:28px;height:28px;border-radius:50%;background:var(--leaf);display:flex;align-items:center;justify-content:center}
+.slot{border:2px dashed var(--line);border-radius:12px;min-height:48px;margin-bottom:8px;display:flex;align-items:center;gap:10px;padding:0 12px;color:var(--muted)}
+.ev.lock{border-color:var(--brand);background:var(--hy-soft);cursor:default}
+.ev.lock .n{background:var(--brand);color:#fff}
+.ev.bad{border-color:var(--bad);background:var(--bad-soft)}
+.pslabel{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--brand-dark);display:block}
+@media (max-width:640px){ .order{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span class="c-b">Stop Thief:</span> <span class="c-a">Case File</span></h1>
+    <div class="tabs" role="tablist" aria-label="Activity" id="tabs"></div>
+  </header>
+  <div class="whobar">
+    <div>Detective: <b id="who">—</b> <button type="button" class="linkbtn" id="change">Not you?</button></div>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="status">
+    <span id="qnum"></span>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <span class="score" id="score"></span>
+  </div>
+  <main class="stage" id="stage" aria-live="polite"></main>
+</div>
+<script>
+/* ===== Mrs Sim's Practice Logger — student picker + summary logging (same block in every tool) =====
+   - Students pick Class → Nickname once per device (shared by all tools on mrsmsim.github.io).
+   - Add ?share to the URL for colleagues: no picker, nothing saved.
+   - Rounds are queued on the device and sent when online. */
+const ML = (() => {
+  const LOG_URL = 'https://script.google.com/macros/s/AKfycbxJVYo_NyivesVHcDL_iUPE2ts8uJCOMpuH3vLR8jP8oacPWkY4ZKOAccEy28CvgjvA/exec';
+  const K_ID = 'mrsSim.detective', K_Q = 'mrsSim.logQueue', K_R = 'mrsSim.roster';
+  const SHARE = new URLSearchParams(location.search).has('share');
+  let guest = false, roster = null, flushing = false, after = null;
+  const get = (k, f) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : f; } catch (e) { return f; } };
+  const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+
+  const css = document.createElement('style');
+  css.textContent = `
+  .ml-modal{position:fixed;inset:0;background:rgba(30,30,45,.55);display:none;align-items:center;justify-content:center;z-index:9999;padding:16px;font-family:inherit}
+  .ml-modal.show{display:flex}
+  .ml-box{background:#FFFDF8;border-radius:20px;max-width:620px;width:100%;max-height:90vh;overflow:auto;padding:22px;box-shadow:0 10px 40px rgba(0,0,0,.25);text-align:center;color:#2E2A3A}
+  .ml-box h2{margin:0 0 6px;font-size:1.5rem}
+  .ml-box p{margin:0 0 14px}
+  .ml-grid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:14px}
+  .ml-grid button{font:inherit;font-size:1.15rem;font-weight:700;padding:14px 18px;min-width:120px;border-radius:14px;border:2px solid #6B5B95;background:#fff;color:#4A3D6E;cursor:pointer}
+  .ml-grid button:hover,.ml-grid button:focus{background:#E3A340;border-color:#C97F1E;color:#fff;outline:none}
+  .ml-link{font:inherit;background:none;border:none;color:#6B5B95;text-decoration:underline;cursor:pointer;margin:4px 8px}
+  .ml-msg{font-weight:700;color:#C0473D;min-height:1.2em}`;
+  document.head.appendChild(css);
+
+  const modal = document.createElement('div');
+  modal.className = 'ml-modal';
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.innerHTML = `<div class="ml-box">
+      <h2>👋 Who is practising today?</h2>
+      <p class="ml-step">Tap your class.</p>
+      <div class="ml-grid"></div>
+      <div class="ml-msg"></div>
+      <button type="button" class="ml-link ml-back" hidden>← Back to classes</button>
+      <button type="button" class="ml-link ml-guest">Just play — don't save my progress</button>
+    </div>`;
+  document.body.appendChild(modal);
+  const $m = s => modal.querySelector(s);
+
+  function buttons(list, onPick) {
+    const g = $m('.ml-grid'); g.innerHTML = '';
+    list.forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => onPick(t); g.appendChild(b); });
+  }
+  async function loadRoster() {
+    try {
+      const r = await fetch(LOG_URL + '?action=roster'); const d = await r.json();
+      if (d && d.roster) { roster = d.roster; put(K_R, roster); return; }
+    } catch (e) {}
+    roster = get(K_R, null);
+  }
+  function showClasses() {
+    $m('.ml-step').textContent = 'Tap your class.'; $m('.ml-back').hidden = true;
+    const classes = roster ? Object.keys(roster) : [];
+    $m('.ml-msg').textContent = classes.length ? '' : 'Cannot load the class list. Check the internet, or tap "Just play".';
+    buttons(classes, cls => {
+      $m('.ml-step').textContent = `Class ${cls}: tap your name.`; $m('.ml-back').hidden = false;
+      buttons(roster[cls], nick => { put(K_ID, { cls, nick }); guest = false; close(); });
+    });
+  }
+  function close() { modal.classList.remove('show'); const cb = after; after = null; if (cb) cb(); }
+  async function open(cb) {
+    after = cb || null; modal.classList.add('show');
+    $m('.ml-msg').textContent = 'Loading…'; $m('.ml-grid').innerHTML = '';
+    roster = null; await loadRoster(); showClasses();
+  }
+  $m('.ml-back').onclick = showClasses;
+  $m('.ml-guest').onclick = () => { guest = true; close(); };
+
+  function who() { return (SHARE || guest) ? null : get(K_ID, null); }
+  function needsPick() { return !SHARE && !guest && !get(K_ID, null); }
+  function label() {
+    if (SHARE) return 'Practice mode';
+    if (guest) return 'Visitor (not saved)';
+    const w = get(K_ID, null); return w ? `${w.nick} (${w.cls})` : 'Choose your name';
+  }
+  function forget() { try { localStorage.removeItem(K_ID); } catch (e) {} guest = false; }
+
+  // skills: { "Sub-skill name": [true, false, ...] }  — first-try results for this round
+  function logRound(tool, skills) {
+    const w = who(); if (!w) return;
+    const clean = {}; Object.keys(skills).forEach(k => { if (skills[k] && skills[k].length) clean[k] = skills[k].map(Boolean); });
+    if (!Object.keys(clean).length) return;
+    const q = get(K_Q, []);
+    q.push({ tool, cls: w.cls, nick: w.nick, roundId: Date.now() + '-' + Math.random().toString(36).slice(2, 8), skills: clean });
+    put(K_Q, q); flush();
+  }
+  async function flush() {
+    if (flushing) return; flushing = true;
+    let q = get(K_Q, []);
+    while (q.length) {
+      try {
+        await fetch(LOG_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(q[0]) });
+        q.shift(); put(K_Q, q);
+      } catch (e) { break; }
+    }
+    flushing = false;
+  }
+  window.addEventListener('online', flush);
+  flush();
+  return { SHARE, open, needsPick, label, who, forget, logRound, isGuest: () => guest };
+})();
+
+</script>
+<script>
+/* ---------- Stop Thief: Case File ----------
+   P6 EL Unit 1 (STELLAR P6 Reader "Stop Thief" by David Hill). Line numbers follow the Reader.
+   Four rounds: Story order, Clue to character, True or false?, Words in context. */
+const LOG_TOOL = 'Stop Thief Case File';
+const KEY = 'stcf';
+
+/* 1. Story order: in the right order. part = O / C / R */
+const EVENTS = [
+  {t:'Kayley shows Jade the calculator she swiped from Centre City Books.', part:'O'},
+  {t:'Jade slips a calculator into her jacket pocket.', part:'C', h:'What does Jade do the day after Kayley shows her the calculator?'},
+  {t:'Mrs Hall stops Jade at the door and calls the police.', part:'C', h:'What has to happen before anyone can stop Jade at the door?'},
+  {t:'Jade\'s father arrives and asks her why she took it.', part:'C', h:'Who is called after the policewoman has written down Jade\'s details?'},
+  {t:'Jade writes a letter of apology to the bookshop.', part:'R', h:'What does Jade do at home that evening, after dinner?'},
+  {t:'Jade vacuums the shop, and Mrs Hall offers her a paid job.', part:'R', h:'Can Mrs Hall offer Jade a job before Jade has apologised?'},
+  {t:'Constable Lander tells Jade that the police will give her another chance.', part:'R', h:'Constable Lander visits "three days later". Three days after what?'},
+  {t:'Kayley sees Jade working and says she is lucky.', part:'R', h:'Which event happens "a week later", at the very end of the story?'}
+];
+
+/* 2. Clue to character: what the line shows, then the clue word(s) */
+const CLUES = [
+  {who:'Jade', line:'Jade\'s head felt hot and thick.', ref:'line 37', a:'She was panicking and could not think clearly.', x:['She had a fever.','She was angry with Mrs Hall.'], clue:['hot','thick'], h:'Was Jade really ill, or is this how panic feels inside your body?'},
+  {who:'Jade', line:'Jade looked at the floor again.', ref:'line 81', a:'She was ashamed of what she had done.', x:['She had dropped something.','She was bored of the questions.'], clue:['floor','looked'], h:'Where do people look when they cannot face someone?'},
+  {who:'Jade', line:'"Dunno."', ref:'line 41', a:'She felt cornered and had no excuse to give.', x:['She really could not remember where she got it.','She was being cheeky to Mrs Hall.'], clue:['dunno'], h:'Did Jade really not know, or did she just have nothing good to say?'},
+  {who:'Jade', line:'"Yeah," said Jade. Her stomach felt heavy.', ref:'line 22', a:'She felt guilty and nervous about lying.', x:['She had eaten too much lunch.','She was happy with her new books.'], clue:['stomach','heavy'], h:'Jade has just lied. How does guilt feel inside your body?'},
+  {who:'Jade', line:'Jade\'s mouth fell open. Mrs Hall laughed.', ref:'line 112', a:'She was amazed to be offered a paid job.', x:['She was about to shout at Mrs Hall.','She was yawning after waking up early.'], clue:['mouth','fell','open'], h:'What does your face do when something totally unexpected happens?'},
+  {who:'Jade', line:'"Will Centre City Books tell other shops?" Jade thought.', ref:'lines 92–93', a:'She was worried that people would see her as a thief.', x:['She wanted to shop somewhere else.','She wanted other shops to know she was sorry.'], clue:['tell','other','shops'], h:'Why would Jade NOT want other shops to find out?'},
+  {who:'Jade', line:'Jade\'s stomach stopped feeling heavy.', ref:'line 132', a:'She felt relieved to be given another chance.', x:['She had finally eaten dinner.','She was still very worried.'], clue:['stopped'], h:'Her stomach felt heavy when she was guilty. What does it mean when the heaviness stops?'},
+  {who:'Mrs Hall', line:'The woman looked angry. "You should come with me. I\'m reporting all shoplifters to the police."', ref:'lines 42–43', a:'She was strict and took stealing seriously.', x:['She thought Jade had done nothing wrong.','She was angry about something else.'], clue:['angry','reporting','all','shoplifters'], h:'Does Mrs Hall let ANY shoplifter go?'},
+  {who:'Mrs Hall', line:'On Wednesday, Mrs Hall gave her a smile. On Thursday, she gave Jade a cup of tea.', ref:'lines 107–108', a:'She was starting to trust and like Jade.', x:['She wanted Jade to leave quickly.','She was still angry with Jade.'], clue:['smile','tea'], h:'Would you smile at and make tea for someone you were still angry with?'},
+  {who:'Kayley', line:'"Didn\'t buy it. Swiped it from Centre City Books. It\'s easy — everybody does it."', ref:'lines 7–8', a:'She saw nothing wrong with stealing.', x:['She felt sorry for stealing.','She had saved up to buy it.'], clue:['easy','everybody','swiped'], h:'Does Kayley sound sorry, or proud and careless?'},
+  {who:'Jade\'s father', line:'He put one hand on Jade\'s shoulder.', ref:'lines 72–73', a:'He was firm but still cared about her.', x:['He was going to push her away.','He was proud of what she had done.'], clue:['hand','shoulder'], h:'Why might a parent put a hand on a child\'s shoulder at a hard moment?'},
+  {who:'Kayley', line:'"Shops here won\'t give me a job. They know I steal things."', ref:'lines 137–138', a:'Her stealing had given her a bad name with the shops.', x:['She did not want a job.','The shops had no jobs to give.'], clue:['know','steal'], h:'Why won\'t the shops give Kayley a job?'}
+];
+
+/* 3. True or false? Then the line that proves it */
+const TF = [
+  {s:'Constable Lander believed that Jade would steal again.', a:false, e:'"Mrs Hall and the policewoman who saw you believe you won\'t steal again. So, the police are giving you another chance."', x:['"Yes," he said. "I know young Kayley."','"Good tea, Jade."'], why:'The police were giving Jade another chance because they believed she would NOT steal again.'},
+  {s:'Mrs Hall was kind to Jade after Jade had learnt her lesson.', a:true, e:'On Wednesday, Mrs Hall gave her a smile. On Thursday, she gave Jade a cup of tea.', x:['"You shoplifters steal so much we have to keep our prices up."','"I\'m reporting all shoplifters to the police."'], why:'The smile and the cup of tea show Mrs Hall becoming kind once Jade had made amends.'},
+  {s:'Kayley wished that she had a job just like Jade\'s.', a:true, e:'"Wouldn\'t mind a job like yours," Kayley said.', x:['"Ask," Jade told her.','"I\'ve got half my stuff," Kayley said.'], why:'"Wouldn\'t mind a job like yours" means Kayley would like a job like Jade\'s.'},
+  {s:'Jade admitted taking the calculator as soon as Mrs Hall asked her.', a:false, e:'"What have you got in your jacket?" "Nothing!" Jade said.', x:['Jade chose her exercise books.','The phone call did not take long.'], why:'Jade first said "Nothing!". She only took the calculator out when told to show it.'},
+  {s:'Jade\'s father told her to apologise properly.', a:true, e:'"Apologise to them properly," said her dad.', x:['"Go and peel some potatoes for dinner."','"That\'s silly, Jade. Why did you take it?"'], why:'Her dad\'s exact words were "Apologise to them properly".'},
+  {s:'Mrs Hall let Jade wash the shop windows.', a:false, e:'"No, you can\'t wash our windows. But you can come in next week and vacuum our floors."', x:['"Thank you, Jade."','"I trust you."'], why:'Mrs Hall said no to the windows and asked Jade to vacuum the floors instead.'},
+  {s:'Jade had stolen from Centre City Books before.', a:false, e:'"No! I\'ve never taken anything before! Honest!"', x:['"Is that all?" "Yeah," said Jade.','Jade stared at a pile of puzzle books.'], why:'Jade says she has never taken anything before, and the police believe her.'},
+  {s:'Kayley paid for her calculator.', a:false, e:'"Didn\'t buy it. Swiped it from Centre City Books."', x:['"Cool calculator!" Jade said.','"Secondary school costs a lot!"'], why:'"Swiped" means she stole it. She did not buy it.'},
+  {s:'Jade\'s dad thought that "everyone does it" was a good reason.', a:false, e:'"That\'s silly, too. Only thieves do it."', x:['"Do you need a calculator for school?"','"Did you take the calculator, Jade?"'], why:'Her dad called the reason "silly" and said only thieves steal.'}
+];
+
+/* 4. Words in context */
+const VOCAB = [
+  {w:'Swiped', line:'"Didn\'t buy it. Swiped it from Centre City Books."', ref:'line 7', a:'took it without paying', x:['bought it cheaply','wiped it clean'], h:'Kayley says she "didn\'t buy it". So how did she get it?'},
+  {w:'rip-off', line:'"Anyway, shop prices are a rip-off!"', ref:'line 8', a:'far too expensive', x:['torn or damaged','a good bargain'], h:'Is Kayley complaining about the prices, or praising them?'},
+  {w:'echoed', line:'"Everybody does it." Kayley\'s voice echoed in her head.', ref:'line 15', a:'kept repeating in her mind', x:['was very loud in the shop','was whispered by Kayley'], h:'Is Kayley really in the shop, or is Jade remembering her words?'},
+  {w:'shoplifters', line:'"I\'m reporting all shoplifters to the police."', ref:'lines 43–44', a:'people who steal from shops', x:['people who carry heavy shopping','people who work in shops'], h:'Why would Mrs Hall report these people to the police?'},
+  {w:'as white as a potato', line:'"You\'re as white as a potato yourself."', ref:'lines 94–95', a:'very pale from fear or shock', x:['covered in flour','feeling hungry'], h:'What happens to the colour of your face when you get a big fright?'},
+  {w:'felt cold all over', line:'The police! Jade felt cold all over.', ref:'line 44', a:'was suddenly very frightened', x:['was standing near the air-con','was feeling sick with a fever'], h:'Jade has just heard the word "police". How would she feel?'},
+  {w:'Apologise to them properly', line:'"Apologise to them properly," said her dad.', ref:'line 97', a:'say sorry sincerely and make up for it', x:['say sorry as quickly as possible','write the letter neatly'], h:'What does her dad want Jade to show the shop, besides the word "sorry"?'},
+  {w:'nonchalant', line:'Kayley was nonchalant about shoplifting. She did not seem worried at all.', ref:'Describing the characters', trait:1, a:'calm and not worried at all', x:['very nervous and scared','very sorry and ashamed'], h:'The next sentence explains it. Did Kayley seem worried?'},
+  {w:'impressionable', line:'Jade was impressionable. She copied Kayley the very next day.', ref:'Describing the characters', trait:1, a:'easily influenced by other people', x:['very stubborn','easily frightened'], h:'Jade copied Kayley straight away. What does that tell you about her?'},
+  {w:'recalcitrant', line:'Kayley remained recalcitrant. She was still not sorry and shops knew she kept stealing.', ref:'Describing the characters', trait:1, a:'stubborn and unwilling to change', x:['quiet and shy','sorry and ready to change'], h:'Did Kayley change her ways by the end of the story?'},
+  {w:'remorseful', line:'Jade was remorseful, so she wrote a letter of apology to the shop.', ref:'Describing the characters', trait:1, a:'truly sorry for doing wrong', x:['proud of what she had done','angry with Mrs Hall'], h:'Why would someone write a letter of apology?'},
+  {w:'a funny look', line:'The woman gave her a funny look and walked past.', ref:'lines 29–30', a:'looked at her as if something was not right', x:['made a joke to make her laugh','pulled a silly face at her'], h:'Is "funny" here about being amusing, or about something seeming strange?'}
+];
+
+const MODES = {order:'Story order', clue:'Clue to character', tf:'True or false?', vocab:'Words in context'};
+const N = {order:EVENTS.length, clue:6, tf:6, vocab:6};
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const stage = $('#stage');
+const esc = t => String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const norm = w => w.toLowerCase().replace(/[^a-z']/g,'').replace(/'s$/,'');
+function speak(text){
+  try{
+    const syn = window.speechSynthesis; if(!syn) return;
+    syn.cancel();
+    const u = new SpeechSynthesisUtterance(text); u.rate = 0.85;
+    const v = syn.getVoices().find(v => /^en[-_](GB|SG|AU)/i.test(v.lang));
+    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-GB';
+    syn.speak(u);
+  }catch(e){}
+}
+
+/* ---------- progress on this device ---------- */
+let PR = {modes:{}};
+try { const j = JSON.parse(localStorage.getItem(KEY+'-progress') || 'null'); if (j && j.modes) PR = j; } catch(e){}
+function saveP(){ try { localStorage.setItem(KEY+'-progress', JSON.stringify(PR)); } catch(e){} }
+const starsFor = (score, max) => { const r = score/max; return r>=.9?3:r>=.6?2:r>=.3?1:0; };
+
+let S;
+let RND = {};
+const logFirst = (skill, ok) => { (RND[skill] = RND[skill] || []).push(!!ok); };
+
+function renderWho(){
+  $('#who').textContent = ML.label();
+  $('#change').hidden = ML.SHARE;
+  $('#chips').innerHTML = Object.keys(MODES).map(m => {
+    const d = PR.modes[m];
+    return `<span class="chip"><b>${MODES[m]}</b> ${d ? '★'.repeat(d.best)+'☆'.repeat(3-d.best) : 'not yet'}</span>`;
+  }).join('');
+}
+$('#change').addEventListener('click', () => { ML.forget(); ML.open(() => { renderWho(); newRound(S ? S.mode : 'order'); }); });
+
+/* ---------- rounds ---------- */
+function newRound(mode){
+  RND = {};
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.mode===mode)));
+  try{ speechSynthesis.cancel(); }catch(e){}
+  if (mode==='order'){
+    S = {mode, n:EVENTS.length, score:0, results:[], done:false, slots:EVENTS.map(()=>null), locked:{}, checks:0,
+         pool:shuffle(EVENTS.map((_,i)=>i)), bad:[], phase:'order', sq:0, spick:null};
+    return render();
+  }
+  const bank = mode==='clue' ? CLUES : mode==='tf' ? TF : VOCAB;
+  const qs = mode==='vocab' ? shuffle(shuffle(VOCAB.filter(v => !v.trait)).slice(0,4).concat(shuffle(VOCAB.filter(v => v.trait)).slice(0,2))) : shuffle(bank).slice(0, N[mode]);
+  S = {mode, qs, n:qs.length, i:0, score:0, results:[], done:false};
+  startQ();
+}
+function startQ(){
+  const q = S.qs[S.i];
+  Object.assign(S, {step:1, tries:0, picks:[], settled:false, tfPick:null, ePicks:[], wordPicks:[], clueDone:false});
+  if (S.mode==='clue' || S.mode==='vocab') S.opts = shuffle([q.a, ...q.x]);
+  if (S.mode==='tf') S.eopts = shuffle([q.e, ...q.x]);
+  render();
+}
+function finish(){
+  S.done = true;
+  const d = PR.modes[S.mode] || {rounds:0, best:0};
+  d.rounds++; d.best = Math.max(d.best, starsFor(S.score, S.n));
+  PR.modes[S.mode] = d; saveP();
+  ML.logRound(LOG_TOOL, RND);
+  render();
+}
+function next(){ S.i++; if (S.i >= S.n) return finish(); startQ(); }
+
+function renderStatus(){
+  if (S.mode==='order'){
+    $('#qnum').textContent = S.done ? 'Finished!' : S.phase==='order' ? `${Object.keys(S.locked).length} of ${S.n} events in place` : `Story parts: question ${S.sq+1} of 2`;
+  } else {
+    $('#qnum').textContent = S.done ? 'Finished!' : `Question ${S.i+1} of ${S.n}`;
+  }
+  $('#score').textContent = `Score: ${S.score} / ${S.n}`;
+  $('#dots').innerHTML = Array.from({length:S.n},(_,k)=>{
+    const r = S.results[k];
+    const c = r==='first'?'ok':r==='later'?'later':r===false?'no':(S.mode!=='order'&&k===S.i&&!S.done?'now':'');
+    return `<span class="dot ${c}"></span>`;
+  }).join('');
+}
+function render(){
+  renderWho();
+  if (ML.needsPick()) return renderName();
+  renderStatus();
+  if (S.done) return renderEnd();
+  ({order:renderOrder, clue:renderClue, tf:renderTF, vocab:renderVocab})[S.mode]();
+}
+function renderName(){
+  $('#qnum').textContent = ''; $('#score').textContent = ''; $('#dots').innerHTML = '';
+  stage.innerHTML = `<div class="namebox"><p class="prompt">Choose your name to open the case file.</p>
+    <div class="actions"><button class="btn" type="button" data-act="name">🔍 Choose my name</button></div></div>`;
+  ML.open(() => render());
+}
+const nextBtn = () => `<button class="btn" type="button" data-act="next">${S.i===S.n-1 ? 'See my score' : 'Next'}</button>`;
+const tryBox = (txt, left) => `<div class="fb try"><span class="fb-head">Not yet. Think again!</span><p>${txt}</p>${left!=null?`<p class="tries-left">${left} ${left===1?'try':'tries'} left</p>`:''}</div>`;
+
+/* ---------- 1. Story order ---------- */
+const STRUCT_Q = [
+  {q:'Which event is the <b>complication</b>, where the problem starts?', a:1, ex:'The problem starts when Jade gives in to temptation and steals the calculator.'},
+  {q:'Which event starts the <b>resolution</b>, where Jade begins to fix the problem?', a:4, ex:'Jade starts to make up for her mistake when she writes the letter of apology.'}
+];
+function renderOrder(){
+  if (S.phase==='struct') return renderStruct();
+  const full = S.slots.every(x => x!==null);
+  let h = `<p class="prompt">Put the events of the story in order. Tap an event to add it to <b>your order</b>. Tap it again to take it out.</p>
+    <div class="order"><div class="col"><h3>Events</h3>${S.pool.length ? S.pool.map(i =>
+      `<button type="button" class="ev" data-ev="${i}"><span>${esc(EVENTS[i].t)}</span></button>`).join('') : '<p class="tries-left">All events placed.</p>'}</div>
+    <div class="col"><h3>Your order</h3>${S.slots.map((ev,k) => ev===null
+      ? `<div class="slot"><span class="ev-n">${k+1}</span></div>`
+      : `<button type="button" class="ev ${S.locked[k]?'lock':''}" data-slot="${k}" ${S.locked[k]?'disabled':''}><span class="n">${k+1}</span><span>${esc(EVENTS[ev].t)}</span></button>`).join('')}</div></div>
+    <div class="actions"><button class="btn" type="button" data-act="ocheck" ${full?'':'disabled'}>Check</button></div>`;
+  if (S.bad.length){
+    h += tryBox(`${S.bad.length} ${S.bad.length===1?'event is':'events are'} in the wrong place. They have gone back to the list.<br>${S.bad.slice(0,2).map(i => '🔎 ' + esc(EVENTS[i].h || 'Where does this event fit?')).join('<br>')}`, 3 - S.checks);
+  }
+  stage.innerHTML = h;
+}
+function checkOrder(){
+  S.checks++;
+  S.bad = [];
+  S.slots.forEach((ev,k) => {
+    if (S.locked[k]) return;
+    const ok = ev===k;
+    if (S.checks===1) logFirst('Story order', ok);
+    if (ok){ S.locked[k] = true; S.results[k] = S.checks===1 ? 'first' : 'later'; S.score++; }
+    else if (S.checks >= 3){ S.results[k] = false; }
+    else { S.bad.push(ev); S.slots[k] = null; S.pool.push(ev); }
+  });
+  if (S.checks >= 3 || S.slots.every((ev,k) => S.locked[k])){
+    // show the correct order, then the structure questions
+    S.slots = EVENTS.map((_,i)=>i); EVENTS.forEach((_,k) => S.locked[k] = true); S.pool = []; S.bad = [];
+    S.phase = 'struct'; S.sq = 0; S.spick = null;
+  }
+}
+function renderStruct(){
+  const q = STRUCT_Q[S.sq];
+  let h = `<p class="prompt">Well done putting the story in order. Now think about how the story is built.</p>
+    <p class="qtext">${q.q}</p><div class="opts">${EVENTS.map((e,i) => {
+      let cls = '';
+      if (S.spick!==null){ if (i===q.a) cls='right'; else if (i===S.spick) cls='wrongpick'; }
+      return `<button type="button" class="opt ${cls}" data-st="${i}" ${S.spick!==null?'disabled':''}><span class="pslabel">${i+1}</span>${esc(e.t)}</button>`; }).join('')}</div>`;
+  if (S.spick!==null){
+    const ok = S.spick===q.a;
+    h += `<div class="fb ${ok?'ok':'no'}"><span class="fb-head">${ok?'Spot on!':'Not quite.'}</span><p>${esc(q.ex)}</p></div>
+      <div class="actions"><button class="btn" type="button" data-act="snext">${S.sq===0?'Next question':'See my score'}</button></div>`;
+  }
+  stage.innerHTML = h;
+}
+
+/* ---------- 2. Clue to character ---------- */
+function renderClue(){
+  const q = S.qs[S.i];
+  let h = `<p class="prompt">Read the line. ${S.step===1 ? `What does it show about <b>${esc(q.who)}</b>?` : `Now tap the <b>clue word</b> in the line that tells you.`}</p>`;
+  if (S.step===1){
+    h += `<p class="line"><span class="ref">From Stop Thief, ${esc(q.ref)}</span>${esc(q.line)}</p>
+      <div class="opts">${S.opts.map((o,k) => `<button type="button" class="opt ${S.picks.includes(o)?'wrongpick':''}" data-o="${k}" ${S.picks.includes(o)?'disabled':''}>${esc(o)}</button>`).join('')}</div>`;
+    if (S.picks.length) h += tryBox(esc(q.h), 2 - S.tries);
+  } else {
+    const words = q.line.split(' ');
+    h += `<p class="line" style="padding-bottom:6px"><span class="ref">${esc(q.who)}: ${esc(q.a)}</span></p>
+      <div class="words" role="group" aria-label="Words in the line">${words.map((w,k) => {
+        const isClue = q.clue.includes(norm(w));
+        let cls = '';
+        if (S.clueDone && isClue) cls = 'clue';
+        else if (S.wordPicks.includes(k)) cls = 'wrongpick';
+        return `<button type="button" class="wbtn ${cls}" data-wd="${k}" ${S.clueDone||S.wordPicks.includes(k)?'disabled':''}>${esc(w)}</button>`; }).join('')}</div>`;
+    if (!S.clueDone && S.wordPicks.length) h += tryBox(`That word doesn't tell us much on its own. Which word helps you picture how ${esc(q.who)} feels or behaves?`, 1);
+    if (S.clueDone){
+      const r = S.results[S.i];
+      h += `<div class="fb ${r?'ok':'no'}"><span class="fb-head">${r==='first'?'Great detective work!':r?'You got there!':'Here is the clue.'}</span>
+        <p>The clue: <b>${esc(q.clue.join(', '))}</b>. ${esc(q.who)}: ${esc(q.a)}</p></div><div class="actions">${nextBtn()}</div>`;
+    }
+  }
+  stage.innerHTML = h;
+}
+function pickClueOpt(o){
+  const q = S.qs[S.i];
+  S.tries++;
+  const ok = o===q.a;
+  if (S.tries===1) logFirst('Inference', ok);
+  if (ok){ S.results[S.i] = S.tries===1 ? 'first' : 'later'; S.score++; S.step = 2; }
+  else { S.picks.push(o); if (S.tries>=3){ S.results[S.i] = false; S.step = 2; } }
+}
+function pickWord(k){
+  const q = S.qs[S.i];
+  const ok = q.clue.includes(norm(q.line.split(' ')[k]));
+  const first = S.wordPicks.length===0;
+  if (first) logFirst('Clue words', ok);
+  if (ok || !first) S.clueDone = true; else S.wordPicks.push(k);
+}
+
+/* ---------- 3. True or false? ---------- */
+function renderTF(){
+  const q = S.qs[S.i];
+  let h = `<p class="prompt">${S.step===1 ? 'Is the statement <b>true</b> or <b>false</b>?' : 'Which line from the story <b>proves</b> your answer? In the exam, you need the evidence too.'}</p>
+    <p class="line"><span class="ref">Statement</span>${esc(q.s)}</p>
+    <div class="tf">${[true,false].map(v => {
+      let cls = '';
+      if (S.tfPick!==null){ if (v===q.a) cls='right'; else if (v===S.tfPick) cls='wrongpick'; }
+      return `<button type="button" class="opt ${cls}" data-tf="${v}" ${S.tfPick!==null?'disabled':''}>${v?'True':'False'}</button>`; }).join('')}</div>`;
+  if (S.tfPick!==null){
+    h += S.tfPick===q.a ? `<div class="fb ok"><span class="fb-head">Correct! It is ${q.a?'true':'false'}.</span></div>`
+                        : `<div class="fb no"><span class="fb-head">Not quite. It is ${q.a?'true':'false'}.</span></div>`;
+    h += `<p class="qtext">Which line proves it?</p><div class="opts">${S.eopts.map((e,k) => {
+      let cls = '';
+      if (S.settled && e===q.e) cls='right'; else if (S.ePicks.includes(e)) cls='wrongpick';
+      return `<button type="button" class="opt quote ${cls}" data-ev2="${k}" ${S.settled||S.ePicks.includes(e)?'disabled':''}>${esc(e)}</button>`; }).join('')}</div>`;
+    if (!S.settled && S.ePicks.length) h += tryBox('Does that line talk about what the statement is about? Look for the line that matches it most closely.', 1);
+    if (S.settled){
+      const r = S.results[S.i];
+      h += `<div class="fb ${r?'ok':'no'}"><span class="fb-head">${r==='first'?'Answer and evidence: full marks!':r?'Good, you found the evidence.':'Here is the evidence.'}</span><p>${esc(q.why)}</p></div>
+        <div class="actions">${nextBtn()}</div>`;
+    }
+  }
+  stage.innerHTML = h;
+}
+function pickTF(v){
+  const q = S.qs[S.i];
+  S.tfPick = v; logFirst('True or false', v===q.a);
+}
+function pickEvidence(e){
+  const q = S.qs[S.i];
+  const ok = e===q.e;
+  const first = S.ePicks.length===0;
+  if (first) logFirst('Evidence', ok);
+  if (ok){
+    S.settled = true;
+    // a point only when both the answer and the evidence are right (as in the exam)
+    if (S.tfPick===q.a){ S.results[S.i] = first ? 'first' : 'later'; S.score++; } else S.results[S.i] = false;
+  } else { S.ePicks.push(e); if (!first){ S.settled = true; S.results[S.i] = false; } }
+}
+
+/* ---------- 4. Words in context ---------- */
+function renderVocab(){
+  const q = S.qs[S.i];
+  const shown = esc(q.line).replace(esc(q.w), `<span class="hl">${esc(q.w)}</span>`);
+  let h = `<p class="prompt">What does the <b>highlighted</b> word or phrase mean here? Use the words around it.</p>
+    <p class="line"><span class="ref">${q.trait ? esc(q.ref) : 'From Stop Thief, ' + esc(q.ref)}</span>${shown}</p>
+    <div class="opts">${S.opts.map((o,k) => {
+      let cls = '';
+      if (S.settled && o===q.a) cls='right'; else if (S.picks.includes(o)) cls='wrongpick';
+      return `<button type="button" class="opt ${cls}" data-vo="${k}" ${S.settled||S.picks.includes(o)?'disabled':''}>${esc(o)}</button>`; }).join('')}</div>`;
+  if (!S.settled && S.picks.length) h += tryBox(esc(q.h), 1);
+  if (S.settled){
+    const r = S.results[S.i];
+    h += `<div class="fb ${r?'ok':'no'}"><span class="fb-head">${r==='first'?'Well done!':r?'You worked it out!':'Here is the meaning.'}</span>
+      <p><b>${esc(q.w)}</b> here means <b>${esc(q.a)}</b>.</p></div><div class="actions">${nextBtn()}<button class="speak" type="button" data-act="hear">🔊 Hear it</button></div>`;
+  }
+  stage.innerHTML = h;
+}
+function pickVocab(o){
+  const q = S.qs[S.i];
+  const ok = o===q.a, first = S.picks.length===0;
+  if (first) logFirst('Words in context', ok);
+  if (ok){ S.settled = true; S.results[S.i] = first ? 'first' : 'later'; S.score++; }
+  else { S.picks.push(o); if (!first){ S.settled = true; S.results[S.i] = false; } }
+}
+
+/* ---------- End ---------- */
+function renderEnd(){
+  const st = starsFor(S.score, S.n);
+  const order = ['Story order','Story structure','Inference','Clue words','True or false','Evidence','Words in context'];
+  const sums = order.filter(k => RND[k]).map(k => `<div class="sum">${k}<b>${RND[k].filter(Boolean).length} / ${RND[k].length}</b>right first time</div>`).join('');
+  const ks = Object.keys(MODES); const other = ks[(ks.indexOf(S.mode)+1) % ks.length];
+  const reflect = {
+    order:'Which clue words in the story (like "the next day" or "three days later") helped you put the events in order?',
+    clue:'How do writers show a character\'s feelings without saying them? Give one example from Stop Thief.',
+    tf:'Why is it important to give evidence from the story, not just "true" or "false"?',
+    vocab:'Which word was hardest? What clues around the word helped you work out the meaning?'
+  }[S.mode];
+  stage.innerHTML = `<div class="end">
+    <div class="stars" aria-label="${st} stars out of 3">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div>
+    <h2 class="whyq">Case closed! You scored ${S.score} out of ${S.n}.</h2>
+    <div class="sumgrid">${sums}</div>
+    <p class="prompt">${reflect}</p>
+    <div class="actions"><button class="btn" type="button" data-act="again">Play again</button>
+      <button class="btn ghost" type="button" data-act="other" data-to="${other}">Try ${MODES[other]}</button></div></div>`;
+}
+
+/* ---------- events ---------- */
+stage.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  const act = t.dataset.act, d = t.dataset;
+  if (act==='name') return ML.open(() => render());
+  if (act==='again') return newRound(S.mode);
+  if (act==='other') return newRound(d.to);
+  if (act==='next') return next();
+  if (act==='hear'){ const q = S.qs[S.i]; return speak(q.line); }
+  if (S.mode==='order'){
+    if (d.ev!==undefined){ const i=+d.ev; const k = S.slots.indexOf(null); if (k<0) return; S.slots[k]=i; S.pool = S.pool.filter(x=>x!==i); S.bad = S.bad.filter(x=>x!==i); return render(); }
+    if (d.slot!==undefined){ const k=+d.slot; if (S.locked[k]) return; S.pool.push(S.slots[k]); S.slots[k]=null; return render(); }
+    if (act==='ocheck'){ checkOrder(); return render(); }
+    if (d.st!==undefined && S.spick===null){ S.spick=+d.st; logFirst('Story structure', S.spick===STRUCT_Q[S.sq].a); return render(); }
+    if (act==='snext'){ if (S.sq===0){ S.sq=1; S.spick=null; return render(); } return finish(); }
+    return;
+  }
+  if (S.mode==='clue'){
+    if (d.o!==undefined && S.step===1){ pickClueOpt(S.opts[+d.o]); return render(); }
+    if (d.wd!==undefined && !S.clueDone){ pickWord(+d.wd); return render(); }
+  }
+  if (S.mode==='tf'){
+    if (d.tf!==undefined && S.tfPick===null){ pickTF(d.tf==='true'); return render(); }
+    if (d.ev2!==undefined && !S.settled){ pickEvidence(S.eopts[+d.ev2]); return render(); }
+  }
+  if (S.mode==='vocab' && d.vo!==undefined && !S.settled){ pickVocab(S.opts[+d.vo]); return render(); }
+});
+
+$('#tabs').innerHTML = Object.entries(MODES).map(([m,l]) => `<button class="tab" role="tab" data-mode="${m}" aria-selected="false">${l}</button>`).join('');
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => { if (ML.needsPick()) return render(); newRound(t.dataset.mode); try{ window.scrollTo(0,0); }catch(e){} }));
+try { speechSynthesis.getVoices(); } catch(e){}
+newRound('order');
+
+</script>
+</body>
+</html>
