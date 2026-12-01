@@ -138,6 +138,13 @@ button:focus-visible{outline:3px solid var(--kw);outline-offset:3px}
 .pgap.okg{border-color:var(--brand);background:var(--hy-soft);cursor:default}
 .pgap.revealed{border-color:var(--bad);background:var(--bad-soft);cursor:default}
 .pgap.wrongg{border-color:var(--bad);border-style:dashed}
+.para{line-height:2.3;text-indent:0}
+.pw{font:inherit;border:0;background:transparent;color:var(--ink);padding:2px 3px;border-radius:6px;cursor:pointer;border-bottom:2px dotted var(--line)}
+.pw:hover{background:var(--leaf)}
+.pw.sel{background:var(--kw);outline:3px solid var(--amber-line)}
+.pw.lockw{cursor:default;border-bottom-color:transparent}
+.pw .mk{margin-left:2px}
+.pw .mk.tentative{background:var(--kw-soft);border-radius:6px;outline:2px dashed var(--amber-line)}
 .namebox{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
 
 @media (max-width:640px){
@@ -368,8 +375,22 @@ const PGAPS = {
 };
 const PG_IDS = Object.keys(PGAPS).map(Number);
 
-const MODES = {pick:'Pick the mark', spot:'Spot the mistake', passage:'Worksheet passage'};
-const N = {pick:9, spot:8, passage:7};
+/* Worksheet paragraph: LS1.3 Part B, word for word. Students find where the 6 marks go.
+   after = the word just before the mark; nth = which time that word appears; alt = another mark we also accept. */
+const PARA = 'I saw a well dressed woman slip a shirt into her bag without paying for it. My heart was racing I had never seen anyone shoplift before. I did not know what to do Should I confront her? I followed her discreetly to see if she would repeat her mistake. She did not She just walked out of the store, into the crowd. I alerted the store employee. I felt relieved that I had done the right thing, but also a little scared What if the woman found out who had reported her? I knew one thing for sure justice always prevails.';
+const PSPOTS = [
+  {after:'well',   nth:1, a:'hyphen',   h:'Which two words join together to describe the woman?', ex:'"well-dressed" joins two words to describe the woman.'},
+  {after:'racing', nth:1, a:'dash',     h:'Do the words "I had never seen anyone shoplift before" explain why the writer\'s heart was racing?', ex:'The dash leads into why the writer\'s heart was racing.'},
+  {after:'do',     nth:1, a:'ellipsis', h:'Where does the writer stop, unsure what to do next?', ex:'The ellipsis shows the writer pausing, unsure what to do.'},
+  {after:'not',    nth:2, a:'dash', alt:'ellipsis', h:'"She did not" — did not what? Which words after it explain?', ex:'The dash leads into what happened instead. (An ellipsis is also accepted.)'},
+  {after:'scared', nth:1, a:'ellipsis', alt:'dash', h:'Where does the writer hesitate before a worrying thought?', ex:'The ellipsis shows the writer hesitating before a worrying thought. (A dash is also accepted.)'},
+  {after:'sure',   nth:1, a:'dash',     h:'What is the "one thing" the writer knew? Which mark leads into it?', ex:'The dash leads into the one thing the writer knew.'}
+];
+const PWORDS = PARA.split(' ');
+PSPOTS.forEach(sp => { let c = 0; sp.k = PWORDS.findIndex(w => w===sp.after && ++c===sp.nth); });
+
+const MODES = {pick:'Pick the mark', spot:'Spot the mistake', passage:'Fill the circles (LS1.3 A)', para:'Find the marks (LS1.3 B)'};
+const N = {pick:9, spot:8, passage:7, para:PSPOTS.length};
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -441,6 +462,10 @@ function newRound(mode){
   document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.mode===mode)));
   try{ speechSynthesis.cancel(); }catch(e){}
   if (mode==='learn'){ S = {mode, i:0, n:LEARN.length}; return render(); }
+  if (mode==='para'){
+    S = {mode, n:PSPOTS.length, i:0, score:0, results:[], done:false, settled:false, placed:{}, locked:{}, sel:null, checks:0, msg:null};
+    return render();
+  }
   if (mode==='passage'){
     S = {mode, n:PG_IDS.length, i:0, score:0, results:[], done:false, settled:false,
          val:{}, tries:{}, locked:{}, active:1, wrong:[]};
@@ -482,11 +507,11 @@ function renderStatus(){
     $('#dots').innerHTML = Array.from({length:S.n},(_,k)=>`<span class="dot ${k<S.i?'ok':k===S.i?'now':''}"></span>`).join('');
     return;
   }
-  $('#qnum').textContent = S.done ? 'Finished!' : S.mode==='passage' ? `${Object.keys(S.locked).length} of ${S.n} circles done` : `Question ${S.i+1} of ${S.n}`;
+  $('#qnum').textContent = S.done ? 'Finished!' : S.mode==='passage' ? `${Object.keys(S.locked).length} of ${S.n} circles done` : S.mode==='para' ? `${Object.keys(S.locked).length} of ${S.n} marks found` : `Question ${S.i+1} of ${S.n}`;
   $('#score').textContent = `Score: ${S.score} / ${S.n}`;
   $('#dots').innerHTML = Array.from({length:S.n},(_,k)=>{
     const r = S.results[k];
-    const c = r==='first'?'ok':r==='later'?'later':r===false?'no':(S.mode!=='passage'&&k===S.i&&!S.done?'now':'');
+    const c = r==='first'?'ok':r==='later'?'later':r===false?'no':(S.mode!=='passage'&&S.mode!=='para'&&k===S.i&&!S.done?'now':'');
     return `<span class="dot ${c}"></span>`;
   }).join('');
 }
@@ -497,6 +522,7 @@ function render(){
   if (S.mode==='learn') return renderLearn();
   if (S.done) return renderEnd();
   if (S.mode==='passage') return renderPassage();
+  if (S.mode==='para') return renderPara();
   (S.mode==='pick' ? renderPick : renderSpot)(S.qs[S.i]);
 }
 function renderName(){
@@ -652,6 +678,64 @@ function checkPassage(){
   else S.active = S.wrong[0];
 }
 
+/* ---------- Worksheet paragraph (LS1.3 Part B) ---------- */
+const spotAt = k => PSPOTS.find(sp => sp.k===k);
+function paraFinished(){
+  return PWORDS.map((w,k) => { const sp = spotAt(k); if (!sp) return w + ' ';
+    return sp.a==='hyphen' ? w + '-' : sp.a==='dash' ? w + ' — ' : w + '… '; }).join('').trim();
+}
+function renderPara(){
+  if (S.settled){
+    stage.innerHTML = `<p class="prompt">Here is the finished paragraph. Read it aloud. Can you hear the pauses?</p>
+      <p class="src">From LS1.3 Part B</p><div class="passage"><p>${esc(paraFinished())}</p></div>
+      <div class="fb ok"><span class="fb-head">All marks found!</span>${PSPOTS.map((sp,i) =>
+        `<p><b>${i+1}. ${MARKS[sp.a].Name}</b> after "${esc(sp.after)}"${S.results[i] ? '' : ' (answer shown)'}: ${esc(sp.ex)}</p>`).join('')}</div>
+      <div class="actions"><button class="btn" type="button" data-act="pend">See my score</button>
+      <button class="speak" type="button" data-act="hear">🔊 Hear it</button></div>`;
+    return;
+  }
+  const words = PWORDS.map((w,k) => {
+    const m = S.locked[k] || S.placed[k];
+    let cls = S.sel===k ? 'sel' : '';
+    if (S.locked[k]) cls += ' lockw';
+    const mark = m ? `<span class="mk ${m}${S.locked[k]?'':' tentative'}">${MARKS[m].ch}</span>` : '';
+    return `<button type="button" class="pw ${cls}" data-pw="${k}" ${S.locked[k]?'disabled':''}>${esc(w)}${mark}</button>`;
+  }).join(' ');
+  const placedN = Object.keys(S.placed).length;
+  let h = `<p class="prompt">There are <b>6 missing marks</b>. Tap the word that comes <b>just before</b> a missing mark, then tap the mark. When you have placed them all, press <b>Check</b>.</p>
+    <p class="src">From LS1.3 Part B</p><div class="passage para">${words}</div>
+    <div class="marks" role="group" aria-label="Choose a mark">${ORDER.map(m =>
+      `<button type="button" class="markbtn ${m}" data-pm2="${m}" ${S.sel===null?'disabled':''} aria-pressed="${S.sel!==null&&S.placed[S.sel]===m}"><span class="sym" aria-hidden="true">${MARKS[m].ch}</span><span class="nm">${MARKS[m].Name}</span></button>`).join('')}</div>
+    <div class="actions"><button class="btn" type="button" data-act="pacheck" ${placedN?'':'disabled'}>Check</button>
+      ${S.sel!==null && S.placed[S.sel] ? '<button class="btn ghost" type="button" data-act="punplace">Take this mark out</button>' : ''}
+      <span class="tries-left">${S.sel===null ? 'Tap a word first.' : `After "${esc(PWORDS[S.sel])}": choose a mark.`} Marks placed: ${placedN + Object.keys(S.locked).length} of 6</span></div>`;
+  if (S.msg) h += `<div class="fb try"><span class="fb-head">Keep going!</span>${S.msg}</div>`;
+  stage.innerHTML = h;
+}
+function checkPara(){
+  S.checks++;
+  let right = 0, wrong = 0;
+  Object.entries(S.placed).forEach(([k,m]) => {
+    k = +k; const sp = spotAt(k);
+    if (sp && (m===sp.a || m===sp.alt)){ S.locked[k] = m; right++; }
+    else wrong++;
+  });
+  S.placed = {}; S.sel = null;
+  PSPOTS.forEach((sp,i) => {
+    const found = !!S.locked[sp.k];
+    if (S.checks===1) logFirst('Find the missing marks', found);
+    if (found && S.results[i]===undefined){ S.results[i] = S.checks===1 ? 'first' : 'later'; S.score++; }
+  });
+  const missing = PSPOTS.filter(sp => !S.locked[sp.k]);
+  if (!missing.length || S.checks >= 3){
+    missing.forEach(sp => { S.results[PSPOTS.indexOf(sp)] = false; });
+    S.settled = true; return;
+  }
+  const lines = [`<p>${right} right this time. ${wrong ? `${wrong} ${wrong===1?'mark was':'marks were'} in the wrong place or the wrong mark, so ${wrong===1?'it has':'they have'} been taken out.` : ''} ${missing.length} still to find. ${3 - S.checks} ${3 - S.checks===1?'check':'checks'} left.</p>`];
+  if (S.checks >= 1) lines.push(...missing.slice(0,2).map(sp => `<p>🔎 ${esc(sp.h)}</p>`));
+  S.msg = lines.join('');
+}
+
 /* ---------- Learn it ---------- */
 const LEARN = [
   {t:'Hyphen', m:'hyphen', p:'A hyphen <b>joins words</b> to make one word. It is short and has <b>no spaces</b>.',
@@ -677,7 +761,7 @@ function renderLearn(){
 /* ---------- End ---------- */
 function renderEnd(){
   const st = starsFor(S.score, S.n);
-  const sums = ['Hyphen','Dash','Ellipsis','Explain why','Spot the mistake'].filter(k => RND[k]).map(k => [k, RND[k]]).map(([k,v]) => `<div class="sum">${esc(k)}<b>${v.filter(Boolean).length} / ${v.length}</b>right first time</div>`).join('');
+  const sums = ['Hyphen','Dash','Ellipsis','Explain why','Spot the mistake','Find the missing marks'].filter(k => RND[k]).map(k => [k, RND[k]]).map(([k,v]) => `<div class="sum">${esc(k)}<b>${v.filter(Boolean).length} / ${v.length}</b>right first time</div>`).join('');
   const ks = Object.keys(MODES); const other = ks[(ks.indexOf(S.mode)+1) % ks.length];
   stage.innerHTML = `<div class="end">
     <div class="stars" aria-label="${st} stars out of 3">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div>
@@ -699,6 +783,22 @@ stage.addEventListener('click', e => {
   if (act==='again') return newRound(S.mode);
   if (act==='other') return newRound(t.dataset.to);
   if (act==='next') return next();
+  if (S.mode==='para'){
+    if (t.dataset.pw){ S.sel = +t.dataset.pw; return render(); }
+    if (t.dataset.pm2 && S.sel!==null){ S.placed[S.sel] = t.dataset.pm2; S.sel = null; return render(); }
+    if (act==='punplace' && S.sel!==null){ delete S.placed[S.sel]; S.sel = null; return render(); }
+    if (act==='pacheck'){ checkPara(); return render(); }
+    if (act==='hear') return speak(paraFinished());
+    if (act==='pend'){
+      S.done = true;
+      const d = PR.modes.para || {rounds:0, best:0};
+      d.rounds++; d.best = Math.max(d.best, starsFor(S.score, S.n));
+      PR.modes.para = d; saveP();
+      ML.logRound(LOG_TOOL, RND);
+      return render();
+    }
+    return;
+  }
   if (S.mode==='passage'){
     if (t.dataset.g){ S.active = +t.dataset.g; return render(); }
     if (t.dataset.pmark){ S.val[S.active] = t.dataset.pmark; S.wrong = S.wrong.filter(n => n!==S.active); S.active = nextOpenGap(S.active); return render(); }
